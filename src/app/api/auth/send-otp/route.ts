@@ -44,7 +44,7 @@ export async function POST(request: NextRequest) {
                             <span style="font-size: 28px;">🍽️</span>
                         </div>
                         <h1 style="margin: 0; font-size: 22px; font-weight: 800; color: #0f172a;">Aroma Dhaba</h1>
-                        <p style="margin: 4px 0 0; font-size: 13px; color: #94a3b8;">IIM Mumbai's favourite canteen</p>
+                        <p style="margin: 4px 0 0; font-size: 13px; color: #94a3b8;">IIT Bombay's favourite canteen</p>
                     </div>
 
                     <h2 style="text-align: center; font-size: 18px; font-weight: 700; color: #0f172a; margin: 0 0 8px;">Your login code</h2>

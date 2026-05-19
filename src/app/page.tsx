@@ -28,7 +28,7 @@ export default async function HomePage() {
         <section id="categories" className="pt-6 pb-12 md:pt-8 md:pb-16 container mx-auto px-4 overflow-x-hidden">
           <div className="mb-8 text-center md:text-left">
             <h1 className="text-3xl md:text-5xl font-black text-gray-900 tracking-tighter mb-3 leading-tight">
-              Aroma Dhaba - IIM Mumbai
+              Aroma Dhaba - IIT Bombay
             </h1>
             <h2 className="sr-only">
               {SEO_CONFIG.categories.join(' · ')}
@@ -52,41 +52,81 @@ export default async function HomePage() {
             ))}
           </div>
         </section>
+            {/* Why Choose Us */}
+<section className="bg-white border-t border-zinc-100">
+  <div className="max-w-7xl mx-auto px-4 py-10">
 
-        {/* Repositioned Why Choose Us */}
-        <section className="py-20 bg-white border-t border-gray-100">
-          <div className="container mx-auto px-4">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-12">
-              <div className="flex items-start gap-4">
-                <div className="w-12 h-12 bg-red-50 text-red-600 rounded-2xl flex items-center justify-center shrink-0">
-                  <Clock size={24} />
-                </div>
-                <div>
-                  <h4 className="font-black text-gray-900 mb-1 uppercase tracking-tight">Express Delivery</h4>
-                  <p className="text-sm text-gray-500 font-medium">Within <strong>IIM Mumbai campus</strong> in under 30 minutes.</p>
-                </div>
-              </div>
-              <div className="flex items-start gap-4">
-                <div className="w-12 h-12 bg-red-50 text-red-600 rounded-2xl flex items-center justify-center shrink-0">
-                  <ShoppingBag size={24} />
-                </div>
-                <div>
-                  <h4 className="font-black text-gray-900 mb-1 uppercase tracking-tight">Hygienic Food</h4>
-                  <p className="text-sm text-gray-500 font-medium">Quality ingredients, prepared with care at <strong>IIM Mumbai</strong>.</p>
-                </div>
-              </div>
-              <div className="flex items-start gap-4">
-                <div className="w-12 h-12 bg-red-50 text-red-600 rounded-2xl flex items-center justify-center shrink-0">
-                  <Flame size={24} />
-                </div>
-                <div>
-                  <h4 className="font-black text-gray-900 mb-1 uppercase tracking-tight">Always Hot</h4>
-                  <p className="text-sm text-gray-500 font-medium">Insulated bags to keep your food fresh for <strong>IIM Mumbai students</strong>.</p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
+    {/* Heading */}
+    <div className="mb-6">
+      <h2 className="text-2xl font-semibold tracking-tight text-zinc-900">
+        Why Choose Us
+      </h2>
+
+      <p className="mt-1 text-sm text-zinc-500">
+        Fast, affordable and student-friendly food delivery inside IIT Bombay.
+      </p>
+    </div>
+
+    {/* Features */}
+    <div className="grid grid-cols-1 md:grid-cols-3 overflow-hidden rounded-3xl border border-zinc-200 bg-zinc-50">
+
+      {/* Feature */}
+      <div className="flex items-center gap-4 bg-white px-6 py-5 md:border-r border-zinc-200">
+
+        <div className="w-14 h-14 rounded-2xl bg-red-50 flex items-center justify-center text-2xl shrink-0">
+          🛵
+        </div>
+
+        <div>
+          <h3 className="text-[15px] font-semibold text-zinc-900">
+            Free Delivery
+          </h3>
+
+          <p className="mt-1 text-sm text-zinc-500 leading-5">
+            No extra charges inside IIT Bombay campus.
+          </p>
+        </div>
+      </div>
+
+      {/* Feature */}
+      <div className="flex items-center gap-4 bg-white px-6 py-5 md:border-r border-zinc-200">
+
+        <div className="w-14 h-14 rounded-2xl bg-amber-50 flex items-center justify-center text-2xl shrink-0">
+          ⚡
+        </div>
+
+        <div>
+          <h3 className="text-[15px] font-semibold text-zinc-900">
+            30 Min Delivery
+          </h3>
+
+          <p className="mt-1 text-sm text-zinc-500 leading-5">
+            Hot food delivered quickly across campus.
+          </p>
+        </div>
+      </div>
+
+      {/* Feature */}
+      <div className="flex items-center gap-4 bg-white px-6 py-5">
+
+        <div className="w-14 h-14 rounded-2xl bg-green-50 flex items-center justify-center text-2xl shrink-0">
+          💰
+        </div>
+
+        <div>
+          <h3 className="text-[15px] font-semibold text-zinc-900">
+            Hygienic & Affordable
+          </h3>
+
+          <p className="mt-1 text-sm text-zinc-500 leading-5">
+            Clean and budget-friendly meals for students.
+          </p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
       </main>
     </div>
   );

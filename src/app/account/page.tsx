@@ -422,7 +422,7 @@ export default function AccountPage() {
                                                                 />
                                                             </div>
                                                             <span className="text-sm font-semibold text-red-500">
-                                                                Aroma Dhaba, IIM Mumbai
+                                                                Aroma Dhaba, IIT Bombay
                                                             </span>
                                                         </div>
                                                         <div className="flex items-center justify-between">
@@ -716,7 +716,7 @@ function ProfileTab({ user, userProfile, onSignOut }: { user: any, userProfile: 
             </div>
 
             <p className="text-[10px] text-gray-400 text-center uppercase tracking-widest font-bold">
-                ⚡ Fast Deliveries for IIM Mumbai Campus
+                ⚡ Fast Deliveries for IIT Bombay Campus
             </p>
         </div>
     );

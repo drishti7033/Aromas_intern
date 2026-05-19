@@ -16,7 +16,7 @@ export default function Banner() {
                 className="text-[10px] sm:text-xs md:text-sm font-black tracking-tight sm:tracking-wide uppercase hover:underline flex flex-wrap items-center justify-center gap-x-2 gap-y-1 transition-all text-white"
             >
 
-                <span className="shrink-0"> Late Night Food at IIM MUMBAI | Open till 3:30 AM</span>
+                <span className="shrink-0"> Late Night Food at IIT Bombay | Open till 3:30 AM</span>
                 <span className="hidden sm:inline opacity-60">|</span>
                 <span className="bg-white text-red-500 px-2 py-0.5 rounded text-[9px] font-black shrink-0">Order Now →</span>
             </Link>

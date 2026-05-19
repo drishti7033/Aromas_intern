@@ -370,7 +370,7 @@ export default function CheckoutPage() {
                                         <span className="text-red-500 text-lg">📍</span>
                                     </div>
                                     <div>
-                                        <p className="font-semibold text-gray-900 text-sm">IIM Mumbai Campus</p>
+                                        <p className="font-semibold text-gray-900 text-sm">IIT Bombay Campus</p>
                                         <p className="text-xs text-gray-400">Powai, Mumbai — 400087</p>
                                     </div>
                                 </div>

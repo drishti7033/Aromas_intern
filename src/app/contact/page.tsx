@@ -3,8 +3,8 @@ import { Mail, Phone, MapPin, Clock, MessageSquare, Instagram, Facebook } from '
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Contact Us | Aroma Dhaba IIM Mumbai',
-  description: 'Get in touch with Aroma Dhaba at IIM Mumbai campus. Order via phone, email us, or visit us. 24/7 student food support.',
+  title: 'Contact Us | Aroma Dhaba IIT Bombay',
+  description: 'Get in touch with Aroma Dhaba at IIT Bombay campus. Order via phone, email us, or visit us. 24/7 student food support.',
 };
 
 export default function ContactPage() {

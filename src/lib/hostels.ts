@@ -1,5 +1,5 @@
 /**
- * IIM Mumbai hostel list for the dropdown selector.
+ * IIT Bombay hostel list for the dropdown selector.
  * Formerly NITIE, based in Powai.
  */
 export const IIM_MUMBAI_HOSTELS = [

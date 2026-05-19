@@ -2,7 +2,7 @@
   "id": "/",
   "name": "Aroma Dhaba",
   "short_name": "Aroma",
-  "description": "Order food from Aroma Dhaba, IIM Mumbai",
+  "description": "Order food from Aroma Dhaba, IIT Bombay",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#ffffff",

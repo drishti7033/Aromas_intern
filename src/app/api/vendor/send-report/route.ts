@@ -73,7 +73,7 @@ export async function POST(req: NextRequest) {
         </div>
       </div>
       <div class="footer">
-        Aroma Ops · Aroma Dhaba, IIM Mumbai · This is an automated report
+        Aroma Ops · Aroma Dhaba, IIT Bombay · This is an automated report
       </div>
     </div>
   </div>

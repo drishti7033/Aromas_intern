@@ -201,7 +201,7 @@ export default function AuthModal() {
                         <Image src="/favicon.png" alt="Aroma Dhaba" width={56} height={56} className="w-full h-full object-cover" />
                     </div>
                     <h2 className="text-lg font-bold text-gray-900">Aroma Dhaba</h2>
-                    <p className="text-xs text-gray-400 mt-0.5">IIM Mumbai's favourite canteen</p>
+                    <p className="text-xs text-gray-400 mt-0.5">IIT Bombay's favourite canteen</p>
                 </div>
 
                 <div className="px-8 py-6 space-y-4">

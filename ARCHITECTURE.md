@@ -36,7 +36,7 @@
 
 ## 1. Executive Product Overview
 
-**Aromas** is a production-grade, full-stack campus food commerce platform deployed at IIM Mumbai. It is the first live instantiation of the **ByteBiz** vendor operating system — a B2B SaaS infrastructure product built for campus-bound food vendors who lack digital commerce infrastructure.
+**Aromas** is a production-grade, full-stack campus food commerce platform deployed at IIT Bombay. It is the first live instantiation of the **ByteBiz** vendor operating system — a B2B SaaS infrastructure product built for campus-bound food vendors who lack digital commerce infrastructure.
 
 The platform simultaneously serves three distinct user groups:
 
@@ -48,7 +48,7 @@ The platform simultaneously serves three distinct user groups:
 
 **Key business metrics built into the platform:**
 
-- **Delivery scope:** Hostel-to-room delivery (IIM Mumbai hostel clusters)
+- **Delivery scope:** Hostel-to-room delivery (IIT Bombay hostel clusters)
 - **Dual order modes:** Online (UPI/card via Cashfree) + POS (walk-in, cash/UPI)
 - **Platform fee model:** ₹2 per paid online order (collected daily via settlement system)
 - **Settlement enforcement:** Online ordering auto-locks until daily platform fee is paid

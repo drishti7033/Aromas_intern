@@ -78,7 +78,7 @@ function formatReceiptText(order, token) {
 
   let out = '';
   out += center('AROMA DHABA') + '\n';
-  out += center('IIM Mumbai Campus, Powai') + '\n';
+  out += center('IIT Bombay Campus, Powai') + '\n';
   out += center('Mumbai, Maharashtra 400087') + '\n';
   out += divider('-') + '\n';
   out += `Date : ${date}   Bill No. : ${token}   (${time})\n`;
@@ -130,7 +130,7 @@ function formatReceiptRaw(order, token) {
     CMD.BOLD_ON,
     'AROMA DHABA' + NL,
     CMD.BOLD_OFF,
-    'IIM Mumbai Campus, Powai' + NL,
+    'IIT Bombay Campus, Powai' + NL,
     'Mumbai, Maharashtra 400087' + NL,
     divider('-') + NL,
     // ── Meta ──
@@ -201,7 +201,7 @@ function formatReportText(reportData) {
   const NL = '\n';
   let out = NL;
   out += center('AROMA DHABA') + NL;
-  out += center('IIM Mumbai Campus, Powai') + NL;
+  out += center('IIT Bombay Campus, Powai') + NL;
   out += divider('=') + NL;
   out += center(title || 'ANALYTICS REPORT') + NL;
   out += center(date || new Date().toLocaleDateString('en-IN')) + NL;
@@ -238,7 +238,7 @@ function formatReportRaw(reportData) {
     CMD.BOLD_ON,
     'AROMA DHABA' + NL,
     CMD.BOLD_OFF,
-    'IIM Mumbai Campus, Powai' + NL,
+    'IIT Bombay Campus, Powai' + NL,
     divider('=') + NL,
     CMD.BOLD_ON,
     (title || 'ANALYTICS REPORT') + NL,

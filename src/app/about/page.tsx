@@ -5,8 +5,8 @@ import type { Metadata } from 'next';
 import ReviewsSlider from '@/components/products/ReviewsSlider';
 
 export const metadata: Metadata = {
-  title: 'About Us | Aroma Dhaba IIM Mumbai',
-  description: 'Learn about Aroma Dhaba - the favorite late-night food spot at IIM Mumbai campus. Serving quality food with love since our inception.',
+  title: 'About Us | Aroma Dhaba IIT Bombay',
+  description: 'Learn about Aroma Dhaba - the favorite late-night food spot at IIT Bombay campus. Serving quality food with love since our inception.',
 };
 
 export default function AboutPage() {
@@ -20,7 +20,7 @@ export default function AboutPage() {
           <div className="container mx-auto px-4 text-center">
             <h1 className="text-4xl md:text-6xl font-black mb-4 tracking-tight">Our Story</h1>
             <p className="text-xl text-red-100 max-w-2xl mx-auto font-medium">
-              Fueling the dreams of IIM Mumbai students, one paratha at a time.
+              Fueling the dreams of IIT Bombay students, one paratha at a time.
             </p>
           </div>
         </div>
@@ -33,7 +33,7 @@ export default function AboutPage() {
 
               <div className="space-y-8">
                 <p className="text-gray-600 text-xl leading-relaxed font-medium">
-                  Aroma Dhaba was born out of a simple observation: students at IIM Mumbai work hard, often late into the night, and they deserve food that is as dedicated to quality as they are to their studies.
+                  Aroma Dhaba was born out of a simple observation: students at IIT Bombay work hard, often late into the night, and they deserve food that is as dedicated to quality as they are to their studies.
                 </p>
                 <p className="text-gray-600 text-xl leading-relaxed font-medium">
 

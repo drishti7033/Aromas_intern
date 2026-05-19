@@ -169,7 +169,7 @@ export default function VendorSettings() {
                             <Activity size={11} className="text-emerald-500" />
                             <span>v2.4.0</span>
                         </div>
-                        <p className="text-[10px] text-gray-300 mt-1">IIM Mumbai Campus</p>
+                        <p className="text-[10px] text-gray-300 mt-1">IIT Bombay Campus</p>
                     </div>
                 </div>
 

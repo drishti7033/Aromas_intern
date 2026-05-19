@@ -177,7 +177,7 @@ function buildArchiveEmailHtml(data: {
     </div>
 
     <div style="padding:16px 32px;border-top:1px solid #F3F4F6;">
-      <p style="margin:0;font-size:11px;color:#9CA3AF;">Aroma Ops · IIM Mumbai Campus · Automated monthly archive</p>
+      <p style="margin:0;font-size:11px;color:#9CA3AF;">Aroma Ops · IIT Bombay Campus · Automated monthly archive</p>
     </div>
   </div>
 </div>

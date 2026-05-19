@@ -19,7 +19,7 @@ export default function ContactUs() {
                             <h2 className="text-sm font-bold text-gray-400 uppercase tracking-wider mb-2">Registered Address</h2>
                             <p className="text-gray-900 leading-relaxed">
                                 Near Hostel 15<br />
-                                IIM Mumbai Campus, Powai<br />
+                                IIT Bombay Campus, Powai<br />
                                 Mumbai, Maharashtra<br />
                                 PIN: 400087
                             </p>
@@ -29,7 +29,7 @@ export default function ContactUs() {
                             <h2 className="text-sm font-bold text-gray-400 uppercase tracking-wider mb-2">Operational Address</h2>
                             <p className="text-gray-900 leading-relaxed">
                                 Near Hostel 15<br />
-                                IIM Mumbai Campus, Powai<br />
+                                IIT Bombay Campus, Powai<br />
                                 Mumbai, Maharashtra<br />
                                 PIN: 400087
                             </p>

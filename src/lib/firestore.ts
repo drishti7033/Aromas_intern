@@ -434,7 +434,7 @@ export async function getUserAddresses(phone: string): Promise<Address[]> {
             name: data.name ?? '',
             mobile: data.phone ?? '',
             hostelDetails: `${data.lastHostel ?? ''}, Room ${data.lastRoom ?? ''}`,
-            city: 'IIM Mumbai, Powai',
+            city: 'IIT Bombay, Powai',
             pincode: '400087',
             hostel: data.lastHostel ?? '',
             room: data.lastRoom ?? '',

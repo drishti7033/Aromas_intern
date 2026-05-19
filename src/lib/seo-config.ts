@@ -1,8 +1,8 @@
 export const SEO_CONFIG = {
-  defaultTitle: "Aroma Dhaba, IIM Mumbai - Online Store",
+  defaultTitle: "Aroma Dhaba, IIT Bombay - Online Store",
   defaultDescription: "Bestsellers · Maggi · Sandwich · Cold Drinks · Chaat · Shawarma · Biryani · Chinese Rice · Noodles · Paratha / Roti",
   siteUrl: "https://aromadhaba.in",
-  campus: "IIM Mumbai",
+  campus: "IIT Bombay",
   campusLocation: "Powai, Mumbai",
   phone: "+919892820940",
   categories: [
@@ -18,13 +18,13 @@ export const SEO_CONFIG = {
     "Paratha / Roti"
   ],
   keywords: [
-    "Aroma Dhaba IIM Mumbai",
-    "IIM Mumbai food delivery",
-    "late night food IIM Mumbai",
+    "Aroma Dhaba IIT Bombay",
+    "IIT Bombay food delivery",
+    "late night food IIT Bombay",
     "Aroma Dhaba online store",
     "campus food delivery Mumbai",
-    "Best food IIM Mumbai",
-    "Dhaba food IIM Mumbai"
+    "Best food IIT Bombay",
+    "Dhaba food IIT Bombay"
   ]
 };
 
@@ -32,14 +32,14 @@ export const getRestaurantSchema = () => ({
   "@context": "https://schema.org",
   "@type": "Restaurant",
   "name": "Aroma Dhaba",
-  "alternateName": "Aroma Dhaba IIM Mumbai",
+  "alternateName": "Aroma Dhaba IIT Bombay",
   "image": `${SEO_CONFIG.siteUrl}/logo.png`,
   "@id": SEO_CONFIG.siteUrl,
   "url": SEO_CONFIG.siteUrl,
   "telephone": SEO_CONFIG.phone,
   "address": {
     "@type": "PostalAddress",
-    "streetAddress": "IIM Mumbai campus, Powai",
+    "streetAddress": "IIT Bombay campus, Powai",
     "addressLocality": "Mumbai",
     "postalCode": "400087",
     "addressRegion": "Maharashtra",

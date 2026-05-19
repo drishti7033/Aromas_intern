@@ -2,7 +2,7 @@
  * seed-pos-products.ts
  *
  * Seeds the `posProducts` Firestore collection with all 109 items
- * from the AROMA's Delight Catering Services, IIM Mumbai menu.
+ * from the AROMA's Delight Catering Services, IIT Bombay menu.
  *
  * Run:  npx tsx scripts/seed-pos-products.ts
  */

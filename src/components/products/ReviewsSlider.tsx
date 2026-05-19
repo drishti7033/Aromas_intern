@@ -123,7 +123,7 @@ export default function ReviewsSlider() {
                         Google <span className="text-red-600 italic">Reviews</span>
                     </h2>
                     <p className="text-gray-500 font-bold max-w-xl mx-auto text-lg leading-relaxed">
-                        What the IIM Mumbai community is saying about their favorite late-night food spot.
+                        What the IIT Bombay community is saying about their favorite late-night food spot.
                     </p>
                 </div>
 
