@@ -3,40 +3,169 @@ import React from 'react';
 export default function TermsAndConditions() {
     return (
         <div className="max-w-4xl mx-auto px-4 py-12 sm:px-6 lg:px-8">
-            <h1 className="text-4xl font-black text-gray-900 tracking-tight mb-8">Terms & Conditions</h1>
+            <h1 className="text-4xl font-black text-gray-900 tracking-tight mb-2">
+                Terms & Conditions
+            </h1>
 
-            <div className="prose prose-gray max-w-none text-gray-700 space-y-6">
-                <p>These terms and conditions outline the rules and regulations for the use of H2canteen, IIT Bombay's Website, located at aroma.in.</p>
+            <p className="text-sm text-gray-400 font-medium mb-8">
+                Last updated on 31-01-2026
+            </p>
 
-                <p>By accessing this website we assume you accept these terms and conditions. Do not continue to use aroma.com if you do not agree to take all of the terms and conditions stated on this page.</p>
+            <div className="prose prose-gray max-w-none text-gray-700 bg-white p-8 rounded-2xl shadow-sm border border-gray-100 space-y-6">
 
-                <p>The following terminology applies to these Terms and Conditions, Privacy Statement and Disclaimer Notice and all Agreements: "Client", "You" and "Your" refers to you, the person log on this website and compliant to the Company's terms and conditions. "The Company", "Ourselves", "We", "Our" and "Us", refers to our Company. "Party", "Parties", or "Us", refers to both the Client and ourselves. All terms refer to the offer, acceptance and consideration of payment necessary to undertake the process of our assistance to the Client in the most appropriate manner for the express purpose of meeting the Client's needs in respect of provision of the Company's stated services, in accordance with and subject to, prevailing law of India. Any use of the above terminology or other words in the singular, plural, capitalization and/or he/she or they, are taken as interchangeable and therefore as referring to same.</p>
+                <p>
+                    These Terms and Conditions, along with privacy policy or other terms
+                    (“Terms”) constitute a binding agreement by and between
+                    SANDHYA RAMESH TANGADE (“Website Owner” or “we” or “us” or “our”)
+                    and you (“you” or “your”) and relate to your use of our website,
+                    goods (as applicable) or services (as applicable)
+                    (collectively, “Services”).
+                </p>
 
-                <h2 className="text-2xl font-bold text-gray-900 mt-10">Cookies</h2>
-                <p>We employ the use of cookies. By accessing aroma.in, you agreed to use cookies in agreement with the H2canteen, IIT Bombay's Privacy Policy.</p>
+                <p>
+                    By using our website and availing the Services, you agree that you
+                    have read and accepted these Terms (including the Privacy Policy).
+                    We reserve the right to modify these Terms at any time and without
+                    assigning any reason. It is your responsibility to periodically
+                    review these Terms to stay informed of updates.
+                </p>
 
-                <h2 className="text-2xl font-bold text-gray-900 mt-10">License</h2>
-                <p>Unless otherwise stated, H2canteen, IIT Bombay and/or its licensors own the intellectual property rights for all material on aroma.in. All intellectual property rights are reserved. You may access this from aroma.in for your own personal use subjected to restrictions set in these terms and conditions.</p>
+                <p>
+                    The use of this website or availing of our Services is subject to
+                    the following terms of use:
+                </p>
 
-                <p>You must not:</p>
-                <ul className="list-disc pl-6 space-y-2">
-                    <li>Republish material from aroma.com</li>
-                    <li>Sell, rent or sub-license material from aroma.com</li>
-                    <li>Reproduce, duplicate or copy material from aroma.com</li>
-                    <li>Redistribute content from aroma.com</li>
+                <ul className="list-disc pl-6 space-y-4">
+
+                    <li>
+                        To access and use the Services, you agree to provide true,
+                        accurate and complete information to us during and after
+                        registration, and you shall be responsible for all acts done
+                        through the use of your registered account.
+                    </li>
+
+                    <li>
+                        Neither we nor any third parties provide any warranty or
+                        guarantee as to the accuracy, timeliness, performance,
+                        completeness or suitability of the information and materials
+                        offered on this website or through the Services, for any
+                        specific purpose. You acknowledge that such information and
+                        materials may contain inaccuracies or errors and we expressly
+                        exclude liability for any such inaccuracies or errors to the
+                        fullest extent permitted by law.
+                    </li>
+
+                    <li>
+                        Your use of our Services and the website is solely at your own
+                        risk and discretion. You are required to independently assess
+                        and ensure that the Services meet your requirements.
+                    </li>
+
+                    <li>
+                        The contents of the Website and the Services are proprietary
+                        to Us and you will not have any authority to claim any
+                        intellectual property rights, title, or interest in its
+                        contents.
+                    </li>
+
+                    <li>
+                        You acknowledge that unauthorized use of the Website or the
+                        Services may lead to action against you as per these Terms
+                        or applicable laws.
+                    </li>
+
+                    <li>
+                        You agree to pay us the charges associated with availing
+                        the Services.
+                    </li>
+
+                    <li>
+                        You agree not to use the website and/or Services for any
+                        purpose that is unlawful, illegal or forbidden by these
+                        Terms, or Indian or local laws that might apply to you.
+                    </li>
+
+                    <li>
+                        You agree and acknowledge that website and the Services may
+                        contain links to other third party websites. On accessing
+                        these links, you will be governed by the terms of use,
+                        privacy policy and such other policies of such third party
+                        websites.
+                    </li>
+
+                    <li>
+                        You understand that upon initiating a transaction for availing
+                        the Services you are entering into a legally binding and
+                        enforceable contract with us for the Services.
+                    </li>
+
+                    <li>
+                        You shall be entitled to claim a refund of the payment made
+                        by you in case we are not able to provide the Service.
+                        The timelines for such return and refund will be according
+                        to the specific Service you have availed or within the time
+                        period provided in our policies (as applicable). In case
+                        you do not raise a refund claim within the stipulated time,
+                        than this would make you ineligible for a refund.
+                    </li>
+
+                    <li>
+                        Notwithstanding anything contained in these Terms, the parties
+                        shall not be liable for any failure to perform an obligation
+                        under these Terms if performance is prevented or delayed by
+                        a force majeure event.
+                    </li>
+
+                    <li>
+                        These Terms and any dispute or claim relating to it, or its
+                        enforceability, shall be governed by and construed in
+                        accordance with the laws of India.
+                    </li>
+
+                    <li>
+                        All disputes arising out of or in connection with these Terms
+                        shall be subject to the exclusive jurisdiction of the courts
+                        in Mumbai, Maharashtra.
+                    </li>
+
+                    <li>
+                        All concerns or communications relating to these Terms must
+                        be communicated to us using the contact information provided
+                        on this website.
+                    </li>
+
                 </ul>
 
-                <h2 className="text-2xl font-bold text-gray-900 mt-10">Disclaimer</h2>
-                <p>To the maximum extent permitted by applicable law, we exclude all representations, warranties and conditions relating to our website and the use of this website. Nothing in this disclaimer will:</p>
-                <ul className="list-disc pl-6 space-y-2">
-                    <li>limit or exclude our or your liability for death or personal injury;</li>
-                    <li>limit or exclude our or your liability for fraud or fraudulent misrepresentation;</li>
-                    <li>limit any of our or your liabilities in any way that is not permitted under applicable law; or</li>
-                    <li>exclude any of our or your liabilities that may not be excluded under applicable law.</li>
-                </ul>
+                <div className="pt-6 border-t border-gray-100">
+                    <h2 className="text-xl font-bold text-gray-900 mb-4">
+                        Contact Us
+                    </h2>
 
-                <br />
-                <p className="text-sm text-gray-500 italic">For full Terms and Conditions, please contact us directly.</p>
+                    <ul className="list-disc pl-6 space-y-2">
+                        <li>
+                            Contact Details:
+                            {" "}
+                            <a
+                                href="tel:+919892820940"
+                                className="text-gray-900 font-semibold hover:text-green-700 transition-colors"
+                            >
+                                +91-9702041318
+                            </a>
+                        </li>
+
+                        <li>
+                            Email:
+                            {" "}
+                            <a
+                                href="mailto:a62966325@gmail.com"
+                                className="text-green-700 hover:underline"
+                            >
+                                a62966325@gmail.com
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+
             </div>
         </div>
     );

@@ -12,17 +12,20 @@ const serviceAccount = {
 };
 
 if (!getApps().length) {
-    initializeApp({ credential: cert(serviceAccount) });
+    initializeApp({
+        credential: cert(serviceAccount),
+    });
 }
 
 const db = getFirestore();
 
 async function addVendorEmail(email: string) {
     try {
-        console.log(`Adding vendor email: ${email}`);
+        console.log(`\nAdding vendor email: ${email}`);
 
         // Check if vendor already exists
-        const existingVendor = await db.collection('vendors')
+        const existingVendor = await db
+            .collection('vendors')
             .where('email', '==', email)
             .where('isVendor', '==', true)
             .limit(1)
@@ -39,13 +42,15 @@ async function addVendorEmail(email: string) {
             isVendor: true,
             isActive: true,
             createdAt: new Date(),
-            role: 'vendor'
+            role: 'vendor',
         });
 
         console.log('✅ Vendor email added successfully!');
     } catch (error: unknown) {
         const e = error as { code?: number; message?: string };
+
         console.error('Error:', e.message ?? error);
+
         if (e.code === 5) {
             console.error('\n>>> Firestore database has not been created yet.');
             console.error('>>> Go to: https://console.firebase.google.com/project/H2-Canteen-official/firestore');
@@ -54,6 +59,18 @@ async function addVendorEmail(email: string) {
     }
 }
 
-// Accept email from CLI arg, fall back to a default
-const targetEmail = process.argv[2] ?? 'rahuldara.iitbombay@gmail.com';
-addVendorEmail(targetEmail.toLowerCase().trim());
+// Add all vendor emails here
+const vendorEmails = [
+    'a62966325@gmail.com',
+    'dararahull17@gmail.com',
+];
+
+async function main() {
+    for (const email of vendorEmails) {
+        await addVendorEmail(email.toLowerCase().trim());
+    }
+
+    console.log('\n🎉 All vendor emails processed!');
+}
+
+main();

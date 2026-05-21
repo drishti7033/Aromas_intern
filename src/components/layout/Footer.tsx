@@ -135,12 +135,11 @@ export default function Footer() {
                                 />
 
                                 <span>
-                                    +91 98928 20940
-                                </span>
+                                    +91 9702041318                                </span>
                             </a>
 
                             <a
-                                href="mailto:H2-Canteen@gmail.com"
+                                href="mailto:a62966325@gmail.com"
                                 className="flex items-start gap-3 hover:text-zinc-900 transition-colors"
                             >
                                 <Mail
@@ -149,7 +148,7 @@ export default function Footer() {
                                 />
 
                                 <span>
-                                    H2-Canteen@gmail.com
+                                    a62966325@gmail.com
                                 </span>
                             </a>
 
