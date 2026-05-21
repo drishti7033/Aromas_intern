@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
@@ -27,10 +27,10 @@ interface SettlementRow {
 
 const STATUS_CONFIG: Record<string, { label: string; className: string; icon: React.ReactNode }> = {
     pending: { label: 'Pending', className: 'bg-orange-50 text-orange-700 border-orange-100', icon: <Clock size={11} /> },
-    overdue: { label: 'Overdue', className: 'bg-red-100 text-red-800 border-red-200', icon: <AlertCircle size={11} /> },
+    overdue: { label: 'Overdue', className: 'bg-rose-100 text-rose-800 border-rose-200', icon: <AlertCircle size={11} /> },
     verification_pending: { label: 'Verify Required', className: 'bg-amber-50 text-amber-700 border-amber-100', icon: <Clock size={11} /> },
     paid: { label: 'Paid', className: 'bg-emerald-50 text-emerald-700 border-emerald-100', icon: <CheckCircle2 size={11} /> },
-    rejected: { label: 'Rejected', className: 'bg-red-50 text-red-700 border-red-100', icon: <X size={11} /> },
+    rejected: { label: 'Rejected', className: 'bg-rose-50 text-rose-700 border-rose-100', icon: <X size={11} /> },
 };
 
 function fmtDate(iso: string | undefined): string {
@@ -268,7 +268,7 @@ function SettlementCard({
 
                 {/* Rejection reason */}
                 {s.rejection_reason && (
-                    <p className="text-[11px] text-red-600 bg-red-50 rounded-lg px-3 py-2 border border-red-100">
+                    <p className="text-[11px] text-rose-600 bg-rose-50 rounded-lg px-3 py-2 border border-rose-100">
                         Rejected: {s.rejection_reason}
                     </p>
                 )}

@@ -7,6 +7,6 @@ export default function robots(): MetadataRoute.Robots {
       allow: '/',
       disallow: ['/api/', '/admin/', '/vendor/'],
     },
-    sitemap: 'https://aromadhaba.in/sitemap.xml',
+    sitemap: 'https://aroma.in/sitemap.xml',
   };
 }

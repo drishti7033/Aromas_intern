@@ -6,13 +6,13 @@ import { adminDb, adminAuth } from '@/lib/firebaseAdmin';
  * 
  * Phone: 9001565305
  * Password: dara@123
- * Pseudo-Email: 9001565305@super.aromadhaba.com
+ * Pseudo-Email: 9001565305@super.aroma.com
  */
 
 export async function GET(req: NextRequest) {
     const SUPER_PHONE = '9001565305';
     const SUPER_PASS = 'dara@123';
-    const SUPER_EMAIL = `${SUPER_PHONE}@super.aromadhaba.com`;
+    const SUPER_EMAIL = `${SUPER_PHONE}@super.aroma.com`;
 
     try {
         // 1. Create or update user in Firebase Auth

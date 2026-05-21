@@ -88,9 +88,9 @@ export async function GET(req: NextRequest) {
             .reduce((s, o) => s + o.revenue, 0);
 
         const { error } = await resend.emails.send({
-            from: 'Aroma Ops <noreply@aromadhaba.in>',
+            from: 'Aroma Ops <noreply@aroma.in>',
             to: vendorEmail,
-            subject: `Monthly Archive — ${monthLabel} · Aroma Dhaba`,
+            subject: `Monthly Archive — ${monthLabel} · H2canteen`,
             html: buildArchiveEmailHtml({
                 monthLabel,
                 totalOrders: archived,
@@ -139,7 +139,7 @@ function buildArchiveEmailHtml(data: {
 
     <div style="background:linear-gradient(135deg,#111827,#1F2937);padding:28px 32px;">
       <div style="font-size:11px;font-weight:700;color:#6B7280;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:6px;">Monthly Archive</div>
-      <h1 style="margin:0;font-size:22px;font-weight:800;color:#fff;">Aroma Dhaba</h1>
+      <h1 style="margin:0;font-size:22px;font-weight:800;color:#fff;">H2canteen</h1>
       <p style="margin:4px 0 0;font-size:13px;color:#9CA3AF;">${monthLabel} · Data archived successfully</p>
     </div>
 

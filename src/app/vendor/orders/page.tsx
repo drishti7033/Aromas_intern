@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import React, { useState, useMemo, useRef, useCallback, useEffect } from 'react';
 import { useVendor } from '@/contexts/VendorContext';
@@ -37,7 +37,7 @@ function urgencyBgClass(u: 'green' | 'amber' | 'red') {
     switch (u) {
         case 'green': return '';
         case 'amber': return 'bg-amber-50/60';
-        case 'red': return 'bg-red-50/70';
+        case 'red': return 'bg-rose-50/70';
     }
 }
 function buildDailyTokens(orders: Order[]): Map<string, string> {
@@ -78,7 +78,7 @@ function getBatchChipClass(state: 'normal' | 'warning' | 'overdue') {
         case 'warning':
             return 'bg-amber-50 text-amber-700 border-amber-200';
         case 'overdue':
-            return 'bg-red-50 text-red-700 border-red-200';
+            return 'bg-rose-50 text-rose-700 border-rose-200';
         default:
             return 'bg-emerald-50 text-emerald-700 border-emerald-200';
     }
@@ -592,7 +592,7 @@ export default function VendorKanban() {
                             <div className="flex-1 bg-slate-50 overflow-y-auto p-3 space-y-3 pb-8">
                                 {isOnlineOrdersLocked ? (
                                     <div className="flex flex-col items-center justify-center gap-3 py-10 text-center">
-                                        <AlertCircle size={22} className="text-red-400" />
+                                        <AlertCircle size={22} className="text-rose-400" />
                                         <div>
                                             <p className="text-[12px] font-bold text-gray-800">Online Orders Paused</p>
                                             <p className="text-[11px] text-gray-400 mt-1">Complete today's settlement to resume.</p>
@@ -695,7 +695,7 @@ export default function VendorKanban() {
                     <div className="flex-1 bg-white overflow-y-auto scrollbar-thin">
                         {isOnlineOrdersLocked ? (
                             <div className="flex flex-col items-center justify-center min-h-[200px] gap-3 p-6 text-center">
-                                <AlertCircle size={22} className="text-red-400" />
+                                <AlertCircle size={22} className="text-rose-400" />
                                 <div>
                                     <p className="text-[13px] font-bold text-gray-800">Online Orders Paused</p>
                                     <p className="text-[11px] text-gray-400 mt-1 max-w-[180px]">Complete today's settlement to resume.</p>
@@ -854,7 +854,7 @@ function HostelBatchCard({
                     const token = tokenMap.get(order.id) || '???';
                     const isSelected = selectedIds.includes(order.id);
                     const rowState = getOrderSlaState(order);
-                    const dotClass = rowState === 'overdue' ? 'bg-red-500' : rowState === 'warning' ? 'bg-amber-500' : 'bg-emerald-500';
+                    const dotClass = rowState === 'overdue' ? 'bg-rose-500' : rowState === 'warning' ? 'bg-amber-500' : 'bg-emerald-500';
                     const itemText = order.items.map((item) => `${item.name} x${item.quantity}`).join(', ');
                     return (
                         <div
@@ -926,13 +926,13 @@ function OrderCard({ order, token, onViewDetails, children }: { order: Order; to
     const platformFee = order.grandTotal - subtotal > 0 ? order.grandTotal - subtotal : 0;
 
     const elapsedBadge =
-        urgency === 'red' ? 'bg-red-100 text-red-700 border-red-300' :
+        urgency === 'red' ? 'bg-rose-100 text-rose-700 border-rose-300' :
             urgency === 'amber' ? 'bg-amber-100 text-amber-700 border-amber-300' :
                 'bg-gray-100 text-gray-600 border-gray-300';
 
     return (
         <div className={`flex flex-col rounded-2xl overflow-hidden bg-white border-2 shadow-sm transition-shadow hover:shadow-md
-            ${urgency === 'red' ? 'border-red-400' : urgency === 'amber' ? 'border-amber-400' : 'border-violet-200'}`}>
+            ${urgency === 'red' ? 'border-rose-400' : urgency === 'amber' ? 'border-amber-400' : 'border-violet-200'}`}>
 
             {/* ── HEADER ── */}
             <div className="px-4 pt-3.5 pb-3 border-b border-gray-100">

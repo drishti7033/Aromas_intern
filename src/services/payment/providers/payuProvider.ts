@@ -47,7 +47,7 @@
 //             amount: order.grandTotal.toFixed(2),
 //             productinfo: `Order ${order.id}`,
 //             firstname: order.deliveryAddress.name.split(' ')[0] || 'Customer',
-//             email: 'customer@aromadhaba.com', // Dummy email if not collected
+//             email: 'customer@aroma.com', // Dummy email if not collected
 //             phone: order.customerPhone || '0000000000',
 //             surl: this.successUrl,
 //             furl: this.failureUrl,

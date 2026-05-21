@@ -5,8 +5,8 @@ import type { Metadata } from 'next';
 import ReviewsSlider from '@/components/products/ReviewsSlider';
 
 export const metadata: Metadata = {
-  title: 'About Us | Aroma Dhaba IIT Bombay',
-  description: 'Learn about Aroma Dhaba - the favorite late-night food spot at IIT Bombay campus. Serving quality food with love since our inception.',
+  title: 'About Us | H2canteen IIT Bombay',
+  description: 'Learn about H2canteen - the favorite late-night food spot at IIT Bombay campus. Serving quality food with love since our inception.',
 };
 
 export default function AboutPage() {
@@ -33,7 +33,7 @@ export default function AboutPage() {
 
               <div className="space-y-8">
                 <p className="text-gray-600 text-xl leading-relaxed font-medium">
-                  Aroma Dhaba was born out of a simple observation: students at IIT Bombay work hard, often late into the night, and they deserve food that is as dedicated to quality as they are to their studies.
+                  H2canteen was born out of a simple observation: students at IIT Bombay work hard, often late into the night, and they deserve food that is as dedicated to quality as they are to their studies.
                 </p>
                 <p className="text-gray-600 text-xl leading-relaxed font-medium">
 

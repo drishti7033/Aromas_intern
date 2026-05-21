@@ -2,7 +2,7 @@
   "id": "/vendor",
   "name": "Aroma Ops",
   "short_name": "Aroma Ops",
-  "description": "Vendor dashboard for Aroma Dhaba",
+  "description": "Vendor dashboard for H2canteen",
   "start_url": "/vendor",
   "scope": "/vendor",
   "display": "standalone",

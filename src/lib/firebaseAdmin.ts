@@ -44,6 +44,11 @@ function getApp(): App {
     const credPath    = process.env.GOOGLE_APPLICATION_CREDENTIALS;
 
     if (projectId && clientEmail && privateKey) {
+      console.log('[FirebaseAdmin] Initializing with:');
+      console.log(`  projectId    = ${projectId}`);
+      console.log(`  clientEmail  = ${clientEmail}`);
+      console.log(`  databaseId   = (default)  →  projects/${projectId}/databases/(default)`);
+      console.log(`  privateKey   starts with: ${privateKey.slice(0, 40)}...`);
       _app = initializeApp({ credential: cert({ projectId, clientEmail, privateKey }) });
       return _app;
     }

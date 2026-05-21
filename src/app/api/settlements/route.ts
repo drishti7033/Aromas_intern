@@ -88,7 +88,7 @@ export async function GET(req: NextRequest) {
 
     // Generate UPI deeplink and QR code
     const upiId = process.env.VENDOR_UPI_ID ?? '';
-    const payeeName = process.env.VENDOR_UPI_NAME ?? 'Aroma Dhaba';
+    const payeeName = process.env.VENDOR_UPI_NAME ?? 'H2canteen';
     const amount = data.payable_amount ?? 0;
     const upiLink = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(payeeName)}&am=${amount}&cu=INR&tn=${encodeURIComponent(`Daily Settlement ${today}`)}`;
 

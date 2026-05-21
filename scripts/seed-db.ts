@@ -13,13 +13,11 @@ const serviceAccount = {
     privateKey: process.env.FIREBASE_ADMIN_PRIVATE_KEY?.replace(/\\n/g, '\n'),
 };
 
-if (!getApps().length) {
-    initializeApp({
-        credential: cert(serviceAccount),
-    });
-}
+const app = getApps().length
+    ? getApps()[0]
+    : initializeApp({ credential: cert(serviceAccount) });
 
-const db = getFirestore();
+const db = getFirestore(app);
 
 // ==========================================
 // DATA DEFINITIONS
@@ -138,11 +136,16 @@ const PRODUCTS = [
 
 async function clearCollection(collectionName: string) {
     const collRef = db.collection(collectionName);
-    const snapshot = await collRef.get();
-
-    if (snapshot.size === 0) {
-        return;
+    let snapshot;
+    try {
+        snapshot = await collRef.get();
+    } catch (err: unknown) {
+        // Collection doesn't exist yet in a fresh database — nothing to clear
+        if ((err as { code?: number }).code === 5) return;
+        throw err;
     }
+
+    if (snapshot.size === 0) return;
 
     console.log(`Clearing ${snapshot.size} documents from collection: ${collectionName}`);
     const batchList = [];
@@ -159,16 +162,14 @@ async function clearCollection(collectionName: string) {
         }
     });
 
-    if (count > 0) {
-        batchList.push(batch.commit());
-    }
-
+    if (count > 0) batchList.push(batch.commit());
     await Promise.all(batchList);
 }
 
 async function seedDatabase() {
     try {
         console.log('🌱 Starting database seeding...');
+        console.log(`   Project: ${process.env.FIREBASE_ADMIN_PROJECT_ID}`);
 
         // 1. Clear existing generic data
         console.log('Cleaning existing products and categories...');
@@ -200,7 +201,8 @@ async function seedDatabase() {
             // Find category image for fallback or mapping purposes
             const matchedCategory = CATEGORIES.find(c => c.id === prod.categoryId);
 
-            const prodRef = db.collection('products').doc();
+            const prodId = `${prod.categoryId}_${prod.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
+            const prodRef = db.collection('products').doc(prodId);
             productBatch.set(prodRef, {
                 name: prod.name,
                 price: prod.price,

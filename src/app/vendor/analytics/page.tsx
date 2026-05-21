@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useVendor } from '@/contexts/VendorContext';
 import { useAuth } from '@/contexts/AuthContext';
@@ -66,8 +66,8 @@ const SETTLEMENT_STATUS: Record<string, { label: string; cls: string; icon: Reac
     paid: { label: 'Paid', cls: 'bg-emerald-50 text-emerald-700 border-emerald-100', icon: <CheckCircle2 size={11} /> },
     verification_pending: { label: 'Verifying', cls: 'bg-amber-50 text-amber-700 border-amber-100', icon: <Clock size={11} /> },
     pending: { label: 'Pending', cls: 'bg-orange-50 text-orange-700 border-orange-100', icon: <Clock size={11} /> },
-    overdue: { label: 'Overdue', cls: 'bg-red-100 text-red-800 border-red-200', icon: <AlertCircle size={11} /> },
-    rejected: { label: 'Rejected', cls: 'bg-red-50 text-red-700 border-red-100', icon: <XIcon size={11} /> },
+    overdue: { label: 'Overdue', cls: 'bg-rose-100 text-rose-800 border-rose-200', icon: <AlertCircle size={11} /> },
+    rejected: { label: 'Rejected', cls: 'bg-rose-50 text-rose-700 border-rose-100', icon: <XIcon size={11} /> },
 };
 
 export default function VendorAnalytics() {
@@ -292,7 +292,7 @@ export default function VendorAnalytics() {
                     ordersCSV: ordersCSV(),
                     itemsCSV: itemsCSV(),
                     filename: `sales-report-${new Date().toLocaleDateString('en-CA')}.csv`,
-                    subject: `Sales Report — ${rangeLabel} · Aroma Dhaba`,
+                    subject: `Sales Report — ${rangeLabel} · H2canteen`,
                     summary: {
                         revenue: metrics.revenue,
                         orders: metrics.count,
@@ -991,11 +991,11 @@ function KpiCard({ label, value, sub, icon, accent, danger, small }: {
                 <p className={`text-[10px] font-bold uppercase tracking-widest ${accent ? 'text-indigo-200' : 'text-gray-500'}`}>
                     {label}
                 </p>
-                <span className={`${accent ? 'text-indigo-300' : danger ? 'text-red-400' : 'text-gray-300'}`}>
+                <span className={`${accent ? 'text-indigo-300' : danger ? 'text-rose-400' : 'text-gray-300'}`}>
                     {icon}
                 </span>
             </div>
-            <p className={`font-bold leading-none truncate ${small ? 'text-[17px]' : 'text-[26px]'} ${accent ? 'text-white' : danger ? 'text-red-500' : 'text-gray-900'
+            <p className={`font-bold leading-none truncate ${small ? 'text-[17px]' : 'text-[26px]'} ${accent ? 'text-white' : danger ? 'text-rose-500' : 'text-gray-900'
                 }`}>
                 {value}
             </p>
@@ -1019,7 +1019,7 @@ function StatusBadge({ status }: { status: string }) {
         Paid: 'bg-emerald-50 text-emerald-700',
         Preparing: 'bg-indigo-50 text-indigo-700',
         Dispatched: 'bg-indigo-50 text-indigo-700',
-        Cancelled: 'bg-red-50 text-red-600',
+        Cancelled: 'bg-rose-50 text-rose-600',
         Placed: 'bg-amber-50 text-amber-700',
         Pending: 'bg-amber-50 text-amber-700',
     };

@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useVendor } from '@/contexts/VendorContext';
 import { useTheme } from 'next-themes';
@@ -594,7 +594,7 @@ export default function VendorSettings() {
                                                 { color: '#6366F1', label: 'Indigo', ring: 'ring-indigo-300', active: true },
                                                 { color: '#06B6D4', label: 'Cyan', ring: 'ring-cyan-200', active: false },
                                                 { color: '#111827', label: 'Slate', ring: 'ring-gray-300', active: false },
-                                                { color: '#EF4444', label: 'Red', ring: 'ring-red-200', active: false },
+                                                { color: '#EF4444', label: 'Red', ring: 'ring-rose-200', active: false },
                                             ].map(accent => (
                                                 <button
                                                     key={accent.color}

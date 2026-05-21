@@ -43,10 +43,17 @@ async function addVendorEmail(email: string) {
         });
 
         console.log('✅ Vendor email added successfully!');
-    } catch (error) {
-        console.error('Error:', error);
+    } catch (error: unknown) {
+        const e = error as { code?: number; message?: string };
+        console.error('Error:', e.message ?? error);
+        if (e.code === 5) {
+            console.error('\n>>> Firestore database has not been created yet.');
+            console.error('>>> Go to: https://console.firebase.google.com/project/H2-Canteen-official/firestore');
+            console.error('>>> Click "Create database", then re-run this script.');
+        }
     }
 }
 
-// Add the specific email
-addVendorEmail('vshltheng@gmail.com');
+// Accept email from CLI arg, fall back to a default
+const targetEmail = process.argv[2] ?? 'rahuldara.iitbombay@gmail.com';
+addVendorEmail(targetEmail.toLowerCase().trim());

@@ -221,7 +221,7 @@ async function physicalPrint(rawData, token, targetPrinter) {
 // ── MIDDLEWARE ─────────────────────────────────────────────────────
 app.use((req, res, next) => {
   const origin = req.headers.origin;
-  if (origin && (origin.includes('aromadhaba.in') || origin.includes('localhost'))) {
+  if (origin && (origin.includes('aroma.in') || origin.includes('localhost'))) {
     res.header('Access-Control-Allow-Origin', origin);
   } else {
     res.header('Access-Control-Allow-Origin', '*');

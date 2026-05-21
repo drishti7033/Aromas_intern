@@ -11,7 +11,7 @@ export default function ContactUs() {
                 <div className="space-y-6">
                     <div>
                         <h2 className="text-sm font-bold text-gray-400 uppercase tracking-wider mb-2">Merchant Legal Entity Name</h2>
-                        <p className="font-semibold text-gray-900">AROMAS DELIGHT CATERING SERVICE</p>
+                        <p className="font-semibold text-gray-900">H2-Canteen DELIGHT CATERING SERVICE</p>
                     </div>
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
@@ -44,7 +44,7 @@ export default function ContactUs() {
 
                         <div>
                             <h2 className="text-sm font-bold text-gray-400 uppercase tracking-wider mb-2">E-Mail ID</h2>
-                            <a href="mailto:aromasdhaba@gmail.com" className="font-semibold text-red-500 hover:text-red-600 transition-colors text-lg">aromasdhaba@gmail.com</a>
+                            <a href="mailto:H2-Canteen@gmail.com" className="font-semibold text-red-500 hover:text-red-600 transition-colors text-lg">H2-Canteen@gmail.com</a>
                         </div>
                     </div>
                 </div>

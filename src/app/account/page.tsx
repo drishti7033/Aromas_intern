@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
@@ -22,9 +22,9 @@ const STATUS_COLORS: Record<string, string> = {
     Placed: 'text-green-600',
     Pending: 'text-yellow-600',
     Preparing: 'text-amber-600',
-    Cancelled: 'text-red-500',
+    Cancelled: 'text-rose-500',
     pending_payment: 'text-amber-600',
-    failed: 'text-red-500',
+    failed: 'text-rose-500',
 };
 
 const STATUS_DOT: Record<string, string> = {
@@ -34,9 +34,9 @@ const STATUS_DOT: Record<string, string> = {
     Paid: 'bg-blue-500',
     Pending: 'bg-yellow-500',
     Preparing: 'bg-amber-500',
-    Cancelled: 'bg-red-400',
+    Cancelled: 'bg-rose-400',
     pending_payment: 'bg-amber-500',
-    failed: 'bg-red-400',
+    failed: 'bg-rose-400',
 };
 
 /** Human-readable labels for raw status codes */
@@ -417,12 +417,12 @@ export default function AccountPage() {
                                                             <div className="w-9 h-9 rounded overflow-hidden bg-orange-100 flex-shrink-0">
                                                                 <img
                                                                     src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=80&q=80"
-                                                                    alt="Aroma Dhaba"
+                                                                    alt="H2canteen"
                                                                     className="w-full h-full object-cover"
                                                                 />
                                                             </div>
                                                             <span className="text-sm font-semibold text-red-500">
-                                                                Aroma Dhaba, IIT Bombay
+                                                                H2canteen, IIT Bombay
                                                             </span>
                                                         </div>
                                                         <div className="flex items-center justify-between">

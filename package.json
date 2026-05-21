@@ -1,5 +1,5 @@
 {
-  "name": "aromas",
+  "name": "H2-Canteen",
   "version": "0.1.0",
   "description": "ByteBusiness POS Desktop — Point of Sale for vendors",
   "author": "Rahul Dara <rahuldara.iitbombay@gmail.com>",
@@ -9,6 +9,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
+    "seed": "tsx scripts/seed-db.ts",
     "lint": "eslint",
     "electron:compile": "tsc -p tsconfig.electron.json && node -e \"require('fs').copyFileSync('electron/splash.html','dist-electron/splash.html')\"",
     "electron:rebuild": "electron-rebuild -f -w better-sqlite3",

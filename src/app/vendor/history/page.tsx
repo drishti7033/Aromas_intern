@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import React, { useState, useMemo, useEffect } from 'react';
 import { useVendor } from '@/contexts/VendorContext';
@@ -153,7 +153,7 @@ export default function VendorHistory() {
         'Dispatched': { dot: 'bg-blue-400', label: 'Shipped', cls: 'text-blue-700 border-blue-200 bg-blue-50' },
         'Delivered': { dot: 'bg-emerald-500', label: 'Delivered', cls: 'text-emerald-700 border-emerald-200 bg-emerald-50' },
         'Completed': { dot: 'bg-emerald-500', label: 'Completed', cls: 'text-emerald-700 border-emerald-200 bg-emerald-50' },
-        'Cancelled': { dot: 'bg-red-400', label: 'Cancelled', cls: 'text-red-600 border-red-200 bg-red-50' },
+        'Cancelled': { dot: 'bg-rose-400', label: 'Cancelled', cls: 'text-rose-600 border-rose-200 bg-rose-50' },
     };
 
     const canBulkShip = historySource === 'Online' || historySource === 'All';

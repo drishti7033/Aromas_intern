@@ -32,7 +32,7 @@ export class CashfreeProvider implements PaymentProvider {
                 customer_id: order.userId || 'guest_user',
                 customer_phone: customerPhone.replace(/\D/g, '').slice(-10), // 10 digit phone
                 customer_name: customerName,
-                customer_email: 'customer@aromadhaba.com'
+                customer_email: 'customer@aroma.com'
             },
             order_meta: {
                 return_url: `${baseUrl || process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000'}/order/${order.id}?order_id={order_id}`,

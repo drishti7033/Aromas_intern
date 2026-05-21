@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -127,14 +127,14 @@ export default function OrderDetailsDrawer({ isOpen, onClose, order, onAccept, o
 
     const statusColor = (s: string) => {
         if (s === 'success') return 'bg-emerald-50 text-emerald-700 border-emerald-200';
-        if (s === 'failed') return 'bg-red-50 text-red-700 border-red-200';
+        if (s === 'failed') return 'bg-rose-50 text-rose-700 border-rose-200';
         if (s === 'refunded') return 'bg-purple-50 text-purple-700 border-purple-200';
         return 'bg-amber-50 text-amber-700 border-amber-200';
     };
 
     const dotColor = (s: string) => {
         if (s === 'success') return 'bg-emerald-500';
-        if (s === 'failed') return 'bg-red-500';
+        if (s === 'failed') return 'bg-rose-500';
         if (s === 'refunded') return 'bg-purple-500';
         return 'bg-amber-500';
     };
@@ -356,7 +356,7 @@ export default function OrderDetailsDrawer({ isOpen, onClose, order, onAccept, o
                                 <button
                                     onClick={handleReject}
                                     disabled={rejecting || accepting}
-                                    className="flex-1 py-3.5 rounded-xl font-bold text-[14px] text-gray-700 border border-gray-200 hover:bg-red-50 hover:text-red-700 hover:border-red-200 disabled:opacity-50 transition-colors"
+                                    className="flex-1 py-3.5 rounded-xl font-bold text-[14px] text-gray-700 border border-gray-200 hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200 disabled:opacity-50 transition-colors"
                                 >
                                     {rejecting ? 'Rejecting…' : 'Reject'}
                                 </button>

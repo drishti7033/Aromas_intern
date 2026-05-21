@@ -77,7 +77,7 @@ function formatReceiptText(order, token) {
   const { time, date, isPOS, subtotal, platformFee, totalItems, paymentLabel, typeLabel } = parseOrder(order, token);
 
   let out = '';
-  out += center('AROMA DHABA') + '\n';
+  out += center('H2canteen') + '\n';
   out += center('IIT Bombay Campus, Powai') + '\n';
   out += center('Mumbai, Maharashtra 400087') + '\n';
   out += divider('-') + '\n';
@@ -128,7 +128,7 @@ function formatReceiptRaw(order, token) {
     // ── Header ──
     CMD.CENTER,
     CMD.BOLD_ON,
-    'AROMA DHABA' + NL,
+    'H2canteen' + NL,
     CMD.BOLD_OFF,
     'IIT Bombay Campus, Powai' + NL,
     'Mumbai, Maharashtra 400087' + NL,
@@ -200,7 +200,7 @@ function formatReportText(reportData) {
   const { title, date, range, summary, items } = reportData;
   const NL = '\n';
   let out = NL;
-  out += center('AROMA DHABA') + NL;
+  out += center('H2canteen') + NL;
   out += center('IIT Bombay Campus, Powai') + NL;
   out += divider('=') + NL;
   out += center(title || 'ANALYTICS REPORT') + NL;
@@ -236,7 +236,7 @@ function formatReportRaw(reportData) {
     CMD.INIT,
     CMD.CENTER,
     CMD.BOLD_ON,
-    'AROMA DHABA' + NL,
+    'H2canteen' + NL,
     CMD.BOLD_OFF,
     'IIT Bombay Campus, Powai' + NL,
     divider('=') + NL,

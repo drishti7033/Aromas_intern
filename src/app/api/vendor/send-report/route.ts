@@ -43,7 +43,7 @@ export async function POST(req: NextRequest) {
   <div class="wrapper">
     <div class="card">
       <div class="header">
-        <h1>Aroma Dhaba · Sales Report</h1>
+        <h1>H2canteen · Sales Report</h1>
         <p>${rangeLabel || 'Period'} · Generated ${new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}</p>
       </div>
       <div class="body">
@@ -73,7 +73,7 @@ export async function POST(req: NextRequest) {
         </div>
       </div>
       <div class="footer">
-        Aroma Ops · Aroma Dhaba, IIT Bombay · This is an automated report
+        Aroma Ops · H2canteen, IIT Bombay · This is an automated report
       </div>
     </div>
   </div>
@@ -98,9 +98,9 @@ export async function POST(req: NextRequest) {
         }
 
         const { error } = await resend.emails.send({
-            from: 'Aroma Ops <noreply@aromadhaba.in>',
+            from: 'Aroma Ops <noreply@aroma.in>',
             to: email,
-            subject: subject || 'Sales Report · Aroma Dhaba',
+            subject: subject || 'Sales Report · H2canteen',
             html,
             attachments,
         });

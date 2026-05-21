@@ -307,7 +307,7 @@ async function addMissingProducts() {
     console.log('── ADDED PRODUCTS ──────────────────────────────────────────────────────────');
     addedProducts.forEach(p => {
         const slug = p.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-        console.log(`  ${p.name} (₹${p.price}) → https://aromadhaba.com/product/${slug}`);
+        console.log(`  ${p.name} (₹${p.price}) → https://aroma.com/product/${slug}`);
     });
     console.log('────────────────────────────────────────────────────────────────────────────');
     console.log(`\nTotal added: ${addedProducts.length}`);

@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
@@ -287,7 +287,7 @@ export default function OrderTrackingPage() {
 
                     {/* Status label */}
                     <div className="mt-6 text-center">
-                        <span className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-bold border ${isCancelled ? 'bg-red-50 text-red-600 border-red-100' :
+                        <span className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-bold border ${isCancelled ? 'bg-rose-50 text-rose-600 border-rose-100' :
                             isDelivered ? 'bg-emerald-50 text-emerald-600 border-emerald-100' :
                                 progressStep === 2 ? 'bg-amber-50 text-amber-700 border-amber-100 animate-pulse' :
                                     'bg-blue-50 text-blue-600 border-blue-100'

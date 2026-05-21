@@ -1,7 +1,7 @@
 export const SEO_CONFIG = {
-  defaultTitle: "Aroma Dhaba, IIT Bombay - Online Store",
+  defaultTitle: "H2canteen, IIT Bombay - Online Store",
   defaultDescription: "Bestsellers · Maggi · Sandwich · Cold Drinks · Chaat · Shawarma · Biryani · Chinese Rice · Noodles · Paratha / Roti",
-  siteUrl: "https://aromadhaba.in",
+  siteUrl: "https://aroma.in",
   campus: "IIT Bombay",
   campusLocation: "Powai, Mumbai",
   phone: "+919892820940",
@@ -18,21 +18,21 @@ export const SEO_CONFIG = {
     "Paratha / Roti"
   ],
   keywords: [
-    "Aroma Dhaba IIT Bombay",
+    "H2canteen IIT Bombay",
     "IIT Bombay food delivery",
     "late night food IIT Bombay",
-    "Aroma Dhaba online store",
+    "H2canteen online store",
     "campus food delivery Mumbai",
     "Best food IIT Bombay",
-    "Dhaba food IIT Bombay"
+    " food IIT Bombay"
   ]
 };
 
 export const getRestaurantSchema = () => ({
   "@context": "https://schema.org",
   "@type": "Restaurant",
-  "name": "Aroma Dhaba",
-  "alternateName": "Aroma Dhaba IIT Bombay",
+  "name": "H2canteen",
+  "alternateName": "H2canteen IIT Bombay",
   "image": `${SEO_CONFIG.siteUrl}/logo.png`,
   "@id": SEO_CONFIG.siteUrl,
   "url": SEO_CONFIG.siteUrl,
@@ -70,11 +70,11 @@ export const getRestaurantSchema = () => ({
   "acceptsReservations": "false",
   "hasMenu": {
     "@type": "Menu",
-    "name": "Aroma Dhaba Menu",
+    "name": "H2canteen Menu",
     "hasMenuSection": SEO_CONFIG.categories.map(category => ({
       "@type": "MenuSection",
       "name": category,
-      "description": `Delicious ${category} options from Aroma Dhaba`
+      "description": `Delicious ${category} options from H2canteen`
     }))
   }
 });

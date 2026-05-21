@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import React, { useState, useCallback, useRef, useMemo, useEffect } from 'react';
 import { Product, OrderItem, Order } from '@/types';
@@ -596,9 +596,9 @@ export default function POSBillingGrid({ posProducts, nextPosToken, printReceipt
                                             border-[#D6DEE8]
                                             bg-white
                                             text-[#475569]
-                                            hover:border-red-300
-                                            hover:text-red-500
-                                            hover:bg-red-50
+                                            hover:border-rose-300
+                                            hover:text-rose-500
+                                            hover:bg-rose-50
                                             flex
                                             items-center
                                             justify-center

@@ -195,8 +195,8 @@ export default function Header({ variant = 'default', checkoutStep = 1 }: Header
                     >
                         <Menu size={22} />
                     </button>
-                    <Link href="/" title="Aroma Dhaba IIT Bombay">
-                        <span className="text-xl font-black tracking-tighter text-gray-900" style={{ letterSpacing: '-0.04em' }}>aromas</span>
+                    <Link href="/" title="H2canteen IIT Bombay">
+                        <span className="text-xl font-black tracking-tighter text-gray-900" style={{ letterSpacing: '-0.04em' }}>H2-Canteen</span>
                     </Link>
                 </div>
 
@@ -306,8 +306,8 @@ export default function Header({ variant = 'default', checkoutStep = 1 }: Header
                 {variant === 'checkout' ? (
                     <>
                         {/* Logo */}
-                        <Link href="/" className="justify-self-start" title="Aroma Dhaba IIT Bombay">
-                            <span className="text-2xl font-black tracking-tight text-gray-900" style={{ fontFamily: 'var(--font-geist-sans, sans-serif)', letterSpacing: '-0.03em' }}>aromas</span>
+                        <Link href="/" className="justify-self-start" title="H2canteen IIT Bombay">
+                            <span className="text-2xl font-black tracking-tight text-gray-900" style={{ fontFamily: 'var(--font-geist-sans, sans-serif)', letterSpacing: '-0.03em' }}>H2-Canteen</span>
                         </Link>
 
                         {/* Checkout stepper */}
@@ -369,8 +369,8 @@ export default function Header({ variant = 'default', checkoutStep = 1 }: Header
                 ) : (
                     <>
                         {/* Logo */}
-                        <Link href="/" className="justify-self-start" title="Aroma Dhaba IIT Bombay">
-                            <span className="text-2xl font-black tracking-tight text-gray-900" style={{ fontFamily: 'var(--font-geist-sans, sans-serif)', letterSpacing: '-0.03em' }}>aromas</span>
+                        <Link href="/" className="justify-self-start" title="H2canteen IIT Bombay">
+                            <span className="text-2xl font-black tracking-tight text-gray-900" style={{ fontFamily: 'var(--font-geist-sans, sans-serif)', letterSpacing: '-0.03em' }}>H2-Canteen</span>
                         </Link>
 
                         {/* Search bar */}
@@ -494,7 +494,7 @@ export default function Header({ variant = 'default', checkoutStep = 1 }: Header
                     <div className="fixed inset-0 bg-black/40 backdrop-blur-sm" onClick={() => setMobileMenuOpen(false)} />
                     <div className="fixed inset-y-0 left-0 w-[280px] bg-white shadow-2xl flex flex-col pt-5 pb-8">
                         <div className="px-6 flex items-center justify-between mb-8">
-                            <span className="text-2xl font-black tracking-tight text-gray-900">aromas</span>
+                            <span className="text-2xl font-black tracking-tight text-gray-900">H2-Canteen</span>
                             <button onClick={() => setMobileMenuOpen(false)} className="p-2 -mr-2 text-gray-500">
                                 <X size={24} />
                             </button>

@@ -34,7 +34,7 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     statusBarStyle: 'default',
-    title: 'Aroma Dhaba',
+    title: 'H2canteen',
   },
   formatDetection: {
     telephone: false,
@@ -46,7 +46,7 @@ export const metadata: Metadata = {
     title: SEO_CONFIG.defaultTitle,
     description: SEO_CONFIG.defaultDescription,
     url: SEO_CONFIG.siteUrl,
-    siteName: 'Aroma Dhaba',
+    siteName: 'H2canteen',
     locale: 'en_IN',
     type: 'website',
   },
@@ -60,11 +60,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
-        <meta name="theme-color" content="#ef4444" />
+        <meta name="theme-color" content="#0B6F3A" />
         <meta name="mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-        <meta name="apple-mobile-web-app-title" content="Aroma Dhaba" />
+        <meta name="apple-mobile-web-app-title" content="H2canteen" />
         <link rel="apple-touch-icon" href="/favicon.png" />
       </head>
       <body className={geist.className}>

@@ -4,8 +4,8 @@ import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
     title: 'Menu | Student Favorites at IIT Bombay',
-    description: 'Explore the full menu of Aroma Dhaba at IIT Bombay campus. North Indian, Chinese, Fast Food, and late-night specials.',
-    keywords: ['aroma dhaba menu', 'iim ahmedabad food menu', 'late night menu iima', 'paneer paratha iima'],
+    description: 'Explore the full menu of H2canteen at IIT Bombay campus. North Indian, Chinese, Fast Food, and late-night specials.',
+    keywords: ['H2canteen menu', 'iim ahmedabad food menu', 'late night menu iima', 'paneer paratha iima'],
 };
 
 export default function MenuPage() {

@@ -7,6 +7,6 @@ import { NextResponse } from 'next/server';
  */
 export async function GET() {
     const upiId = process.env.VENDOR_UPI_ID ?? '';
-    const payeeName = process.env.VENDOR_UPI_NAME ?? 'Aroma Dhaba';
+    const payeeName = process.env.VENDOR_UPI_NAME ?? 'H2canteen';
     return NextResponse.json({ upiId, payeeName });
 }

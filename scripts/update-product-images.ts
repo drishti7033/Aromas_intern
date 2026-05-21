@@ -270,7 +270,7 @@ async function updateProductImages() {
             const tag = item.imageSource === 'specific' ? '✓' : '⚠ fallback';
             console.log(`  [${tag}] ${item.name} (₹${item.price})`);
             console.log(`    image: ${item.imageURL}`);
-            console.log(`    url:   https://aromadhaba.com/product/${slug}`);
+            console.log(`    url:   https://aroma.com/product/${slug}`);
         }
     }
 

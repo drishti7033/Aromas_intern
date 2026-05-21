@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
@@ -98,7 +98,7 @@ export default function VendorDashboardHome() {
     const statusDot = (s: string) => {
         if (s === 'Delivered' || s === 'Completed') return 'bg-emerald-400';
         if (s === 'Preparing' || s === 'Dispatched') return 'bg-indigo-400';
-        if (s === 'Cancelled') return 'bg-red-400';
+        if (s === 'Cancelled') return 'bg-rose-400';
         return 'bg-amber-400';
     };
 
@@ -146,7 +146,7 @@ export default function VendorDashboardHome() {
                             <p className="text-[10px] font-bold text-gray-500 uppercase tracking-widest">Out of stock</p>
                             <p className="text-[11px] text-gray-400 mt-0.5">items unavailable</p>
                         </div>
-                        <p className={`text-[30px] font-bold leading-none ${outOfStock > 0 ? 'text-red-500' : 'text-emerald-500'}`}>
+                        <p className={`text-[30px] font-bold leading-none ${outOfStock > 0 ? 'text-rose-500' : 'text-emerald-500'}`}>
                             {outOfStock}
                         </p>
                     </div>
@@ -296,7 +296,7 @@ export default function VendorDashboardHome() {
                                             : order.status === 'Delivered' || order.status === 'Completed'
                                                 ? 'bg-emerald-50 text-emerald-600'
                                                 : order.status === 'Cancelled'
-                                                    ? 'bg-red-50 text-red-600'
+                                                    ? 'bg-rose-50 text-rose-600'
                                                     : 'bg-amber-50 text-amber-600'
                                         }`}>
                                         {statusLabel(order.status)}

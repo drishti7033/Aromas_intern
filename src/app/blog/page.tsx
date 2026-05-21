@@ -6,8 +6,8 @@ import { Clock, User, ArrowRight, Calendar } from 'lucide-react';
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Blog | Aroma Dhaba IIT Bombay',
-  description: 'Read the latest stories, guides, and food reviews from Aroma Dhaba, the favorite late-night food spot at IIT Bombay.',
+  title: 'Blog | H2canteen IIT Bombay',
+  description: 'Read the latest stories, guides, and food reviews from H2canteen, the favorite late-night food spot at IIT Bombay.',
 };
 
 export default function BlogIndexPage() {

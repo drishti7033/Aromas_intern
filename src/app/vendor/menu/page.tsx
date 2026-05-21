@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useVendor } from '@/contexts/VendorContext';
 import { useAuth } from '@/contexts/AuthContext';
@@ -344,7 +344,7 @@ const OnlineInventory = forwardRef<InventoryHandle>((_, ref) => {
                     </div>
                     <div className="flex-1 px-6 py-4">
                         <p className="text-[10px] font-bold text-gray-500 uppercase tracking-widest">Out of stock</p>
-                        <p className={`text-[24px] font-semibold mt-1 leading-none ${outOfStockCount > 0 ? 'text-red-500' : 'text-gray-900'}`}>
+                        <p className={`text-[24px] font-semibold mt-1 leading-none ${outOfStockCount > 0 ? 'text-rose-500' : 'text-gray-900'}`}>
                             {outOfStockCount}
                         </p>
                     </div>
@@ -452,7 +452,7 @@ const OnlineInventory = forwardRef<InventoryHandle>((_, ref) => {
                                                 <Edit2 size={12} />
                                             </button>
                                             <button onClick={() => handleDelete(product)}
-                                                className="p-1.5 rounded-lg text-gray-400 hover:text-red-600 hover:bg-red-50 transition-colors">
+                                                className="p-1.5 rounded-lg text-gray-400 hover:text-rose-600 hover:bg-rose-50 transition-colors">
                                                 <Trash2 size={12} />
                                             </button>
                                         </div>
@@ -784,7 +784,7 @@ const POSInventory = forwardRef<InventoryHandle>((_, ref) => {
                                                 <Edit2 size={12} />
                                             </button>
                                             <button onClick={() => handleDelete(product)}
-                                                className="p-1.5 rounded-lg text-gray-400 hover:text-red-600 hover:bg-red-50 transition-colors">
+                                                className="p-1.5 rounded-lg text-gray-400 hover:text-rose-600 hover:bg-rose-50 transition-colors">
                                                 <Trash2 size={12} />
                                             </button>
                                         </div>

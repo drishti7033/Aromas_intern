@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import React, { useState, useMemo, useEffect } from 'react';
 import { useVendor } from '@/contexts/VendorContext';
@@ -13,7 +13,7 @@ const minutesElapsed = (dateInput: string | Date) => {
 };
 
 const urgencyColor = (mins: number) => {
-    if (mins >= 15) return 'bg-red-600 text-white border-red-700';
+    if (mins >= 15) return 'bg-rose-600 text-white border-rose-700';
     if (mins >= 10) return 'bg-amber-500 text-white border-amber-600';
     if (mins >= 5) return 'bg-[#06B6D4] text-white border-cyan-600';
     return 'bg-slate-800 text-white border-slate-700';
@@ -92,7 +92,7 @@ export default function KitchenDisplayScreen() {
 
     const loadFactor = totalItemsCount * 1.5;
     let loadStatus = { label: 'OPTIMAL', color: 'text-emerald-400 bg-emerald-400/10 border-emerald-500/20' };
-    if (loadFactor >= 25) loadStatus = { label: 'CRITICAL', color: 'text-red-400 bg-red-400/10 border-red-500/20 animate-pulse' };
+    if (loadFactor >= 25) loadStatus = { label: 'CRITICAL', color: 'text-rose-400 bg-rose-400/10 border-rose-500/20 animate-pulse' };
     else if (loadFactor >= 12) loadStatus = { label: 'HIGH LOAD', color: 'text-amber-400 bg-amber-400/10 border-amber-500/20' };
 
     const recommender = itemsPending.length > 0 ? itemsPending.reduce((prev, current) => (prev.totalQuantity > current.totalQuantity) ? prev : current) : null;
@@ -162,7 +162,7 @@ export default function KitchenDisplayScreen() {
                         </div>
                         <div className="flex flex-col">
                             <span className="text-[9px] font-black text-slate-500 uppercase tracking-widest mb-1">Wait Time</span>
-                            <span className={`text-xl font-black leading-none ${maxWaitTime >= 15 ? 'text-red-500' : 'text-white'}`}>{maxWaitTime}m</span>
+                            <span className={`text-xl font-black leading-none ${maxWaitTime >= 15 ? 'text-rose-500' : 'text-white'}`}>{maxWaitTime}m</span>
                         </div>
                     </div>
                 </div>
@@ -185,7 +185,7 @@ export default function KitchenDisplayScreen() {
                     <div className="flex items-center gap-2 bg-slate-900 p-1 rounded-md border border-slate-800">
                         <button
                             onClick={() => setRushMode(!rushMode)}
-                            className={`p-2 rounded-md transition-all ${rushMode ? 'bg-red-600 text-white shadow-lg shadow-red-600/20' : 'bg-transparent text-slate-500 hover:text-white'}`}
+                            className={`p-2 rounded-md transition-all ${rushMode ? 'bg-rose-600 text-white shadow-lg shadow-rose-600/20' : 'bg-transparent text-slate-500 hover:text-white'}`}
                         >
                             <Zap size={18} strokeWidth={3} />
                         </button>
@@ -264,7 +264,7 @@ export default function KitchenDisplayScreen() {
                                                             <div className="flex items-center gap-4">
                                                                 <span className="font-black text-xl tracking-tighter w-12 text-[#6D28D9]">#{order.token}</span>
                                                                 <span className="font-black bg-slate-800 text-white px-2 py-0.5 rounded-md text-[11px] uppercase">{order.quantity}×</span>
-                                                                <span className={`text-[9px] font-black px-2 py-0.5 rounded-md uppercase tracking-widest ${order.mins >= 15 ? 'bg-red-600 text-white' : 'text-slate-500'}`}>{order.mins}m</span>
+                                                                <span className={`text-[9px] font-black px-2 py-0.5 rounded-md uppercase tracking-widest ${order.mins >= 15 ? 'bg-rose-600 text-white' : 'text-slate-500'}`}>{order.mins}m</span>
                                                             </div>
                                                             <button
                                                                 onClick={(e) => { e.stopPropagation(); handleMarkItemComplete(order.orderId, item.name); }}
@@ -307,8 +307,8 @@ export default function KitchenDisplayScreen() {
                                         <div className="absolute left-0 bottom-0 h-1 bg-[#06B6D4] transition-all duration-500" style={{ width: `${progress}%` }} />
 
                                         <div className="flex items-center justify-between">
-                                            <span className={`text-2xl font-black tracking-tighter ${mins >= 20 ? 'text-red-500' : 'text-white'}`}>#{tok}</span>
-                                            <span className={`text-[9px] font-black px-2 py-1 rounded-md bg-black uppercase tracking-widest ${mins >= 20 ? 'text-red-500' : 'text-slate-500'}`}>{mins}m wait</span>
+                                            <span className={`text-2xl font-black tracking-tighter ${mins >= 20 ? 'text-rose-500' : 'text-white'}`}>#{tok}</span>
+                                            <span className={`text-[9px] font-black px-2 py-1 rounded-md bg-black uppercase tracking-widest ${mins >= 20 ? 'text-rose-500' : 'text-slate-500'}`}>{mins}m wait</span>
                                         </div>
                                         <div className="flex items-center justify-between text-[9px] font-black uppercase tracking-widest">
                                             <span className="text-slate-500">{totalOrderQty} Items</span>

@@ -1,19 +1,16 @@
 /**
  * seed-pos-products.ts
  *
- * Seeds the `posProducts` Firestore collection with all 109 items
+ * Seeds the `posProducts` Firestore collection with all 274 items
  * from the AROMA's Delight Catering Services, IIT Bombay menu.
  *
  * Run:  npx tsx scripts/seed-pos-products.ts
  */
-
 import * as dotenv from 'dotenv';
 import * as path from 'path';
 dotenv.config({ path: path.resolve(__dirname, '../.env.local') });
-
 import { initializeApp, getApps, cert } from 'firebase-admin/app';
 import { getFirestore, FieldValue } from 'firebase-admin/firestore';
-
 if (!getApps().length) {
     const projectId   = process.env.FIREBASE_ADMIN_PROJECT_ID;
     const clientEmail = process.env.FIREBASE_ADMIN_CLIENT_EMAIL;
@@ -25,153 +22,296 @@ if (!getApps().length) {
     initializeApp({ credential: cert({ projectId, clientEmail, privateKey }) });
 }
 const db = getFirestore();
-
-// ─── Category helpers ─────────────────────────────────────────────────────────
-
-function getCategory(name: string): string {
-    const n = name.toLowerCase().trim();
-    if (n === 'tea' || n === 'coffee') return 'Beverages';
-    if (['poha', 'idali (2 piece)', 'plain dosa', 'masala dosa', 'breakfast'].includes(n)) return 'Breakfast';
-    if (n === 'lunch' || n === 'dinner') return 'Meals';
-    if (n.includes('sandwich')) return 'Sandwiches';
-    if (n.includes('shawarma')) return 'Shawarma';
-    if (n === 'lays chat' || n === 'kurkure chat' || n === 'samosa (2 piece)') return 'Snacks';
-    if (n.includes('franky')) return 'Franky';
-    if (n.includes('paratha')) return 'Paratha';
-    if (n.includes('noodle')) return 'Noodles';
-    if (n.includes('biryani') || n.includes('pulav') || n.endsWith('rice') || n === 'bhedi rice' || n === 'jeera rice' || n === 'plain rice') return 'Biryani & Rice';
-    if (['omelette', 'half fry', 'full fry'].includes(n) || n.startsWith('egg')) return 'Egg Items';
-    if (['paneer chilly', 'chicken chilly', 'chicken 65', 'veg manchurian dry', 'chicken crispy'].includes(n)) return 'Starters';
-    if (n === 'chicken manchurian') return 'Starters';
-    if (n.includes('chicken') || n === 'butter chicken') return 'Chicken';
-    if (n.includes('paneer')) return 'Paneer';
-    return 'Veg Curries';
-}
-
-function genCode(name: string, explicit?: string): string {
-    if (explicit) return explicit;
+// ─── Common category ──────────────────────────────────────────────────────────
+// All items share a single common category.
+const COMMON_CATEGORY = 'H2-Canteen-menu';
+// ─── Code helper ──────────────────────────────────────────────────────────────
+// Generates a short code from the first letter of each word in the item name.
+function genCode(name: string): string {
     return name.trim().split(/\s+/)
         .map(w => w.replace(/[^a-zA-Z]/g, '')[0] ?? '')
         .filter(c => c !== '')
         .join('').toLowerCase();
 }
-
-// ─── Menu data (all 109 items) ────────────────────────────────────────────────
-
-const MENU: { sn: number; name: string; price: number; code?: string }[] = [
-    { sn: 1,   name: 'Tea',                      price: 10,  code: 't' },
-    { sn: 2,   name: 'Coffee',                   price: 15,  code: 'c' },
-    { sn: 3,   name: 'Veg Sandwich',             price: 45,  code: 'vs' },
-    { sn: 4,   name: 'Veg Cheese Sandwich',      price: 55,  code: 'vcs' },
-    { sn: 5,   name: 'Paneer Sandwich',          price: 55,  code: 'ps' },
-    { sn: 6,   name: 'Paneer Cheese Sandwich',   price: 66,  code: 'pcs' },
-    { sn: 7,   name: 'Chicken Sandwich',         price: 55,  code: 'cs' },
-    { sn: 8,   name: 'Chicken Cheese Sandwich',  price: 66 },
-    { sn: 9,   name: 'Lays Chat',                price: 30 },
-    { sn: 10,  name: 'Kurkure Chat',             price: 30 },
-    { sn: 11,  name: 'Paneer Shawarma',          price: 55 },
-    { sn: 12,  name: 'Chicken Shawarma',         price: 55 },
-    { sn: 13,  name: 'Brown Bread Shawarma',     price: 60 },
-    { sn: 14,  name: 'Chicken Manchurian',       price: 75 },
-    { sn: 15,  name: 'Butter Chicken',           price: 99 },
-    { sn: 16,  name: 'Chicken Kolhapuri',        price: 91 },
-    { sn: 17,  name: 'Chicken Masala',           price: 62 },
-    { sn: 18,  name: 'Chicken Handi',            price: 66 },
-    { sn: 19,  name: 'Chicken Tikka Masala',     price: 62 },
-    { sn: 20,  name: 'Chicken Sukha',            price: 66 },
-    { sn: 21,  name: 'Chicken Kadai',            price: 66 },
-    { sn: 22,  name: 'Egg Bhurji',              price: 37 },
-    { sn: 23,  name: 'Egg Curry',               price: 45 },
-    { sn: 24,  name: 'Aloo Jeera',              price: 40 },
-    { sn: 25,  name: 'Aloo Bhindi',             price: 45 },
-    { sn: 26,  name: 'Bhindi Masala',           price: 45 },
-    { sn: 27,  name: 'Bhindi Fry',              price: 40 },
-    { sn: 28,  name: 'Sev Tamatar',             price: 45 },
-    { sn: 29,  name: 'Sev Masala',              price: 45 },
-    { sn: 30,  name: 'Dal Khichdi',             price: 50 },
-    { sn: 31,  name: 'Paneer Kolhapuri',        price: 66 },
-    { sn: 32,  name: 'Paneer Butter Masala',    price: 66 },
-    { sn: 33,  name: 'Dal Khichdi Tadka',       price: 50 },
-    { sn: 34,  name: 'Paneer Mutter',           price: 58 },
-    { sn: 35,  name: 'Paneer Kadai',            price: 58 },
-    { sn: 36,  name: 'Aloo Gobi',              price: 40 },
-    { sn: 37,  name: 'Aloo Mutter',            price: 40 },
-    { sn: 38,  name: 'Veg Kolhapuri',          price: 40 },
-    { sn: 39,  name: 'Veg Kadai',              price: 40 },
-    { sn: 40,  name: 'Dal Fry',               price: 35 },
-    { sn: 41,  name: 'Dal Tadka',             price: 45 },
-    { sn: 42,  name: 'Paneer Tikka Masala',   price: 75 },
-    { sn: 43,  name: 'Veg Biryani',           price: 60 },
-    { sn: 44,  name: 'Paneer Biryani',        price: 75 },
-    { sn: 45,  name: 'Egg Biryani',           price: 65 },
-    { sn: 46,  name: 'Chicken Biryani',       price: 83 },
-    { sn: 47,  name: 'Jeera Rice',            price: 42 },
-    { sn: 48,  name: 'Plain Rice',            price: 31 },
-    { sn: 49,  name: 'Paneer Pulav',          price: 53 },
-    { sn: 50,  name: 'Veg Pulav',             price: 50 },
-    { sn: 51,  name: 'Bhedi Rice',            price: 44 },
-    { sn: 52,  name: 'Chicken Bhurji Rice',   price: 55 },
-    { sn: 53,  name: 'Egg Bhurji Rice',       price: 50 },
-    { sn: 54,  name: 'Veg Manchurian Rice',   price: 72 },
-    { sn: 55,  name: 'Egg Schezwan Rice',     price: 53 },
-    { sn: 56,  name: 'Egg Fried Rice',        price: 50 },
-    { sn: 57,  name: 'Veg Triple Rice',       price: 66 },
-    { sn: 58,  name: 'Veg Schezwan Rice',     price: 58 },
-    { sn: 59,  name: 'Veg Fried Rice',        price: 50 },
-    { sn: 60,  name: 'Paneer Manchurian Rice', price: 72 },
-    { sn: 61,  name: 'Paneer Triple Rice',    price: 72 },
-    { sn: 62,  name: 'Paneer Schezwan Rice',  price: 58 },
-    { sn: 63,  name: 'Paneer Fried Rice',     price: 55 },
-    { sn: 64,  name: 'Chicken Triple Rice',   price: 77 },
-    { sn: 65,  name: 'Chicken Manchurian Rice', price: 77 },
-    { sn: 66,  name: 'Chicken Schezwan Rice', price: 65 },
-    { sn: 67,  name: 'Chicken Fried Rice',    price: 60 },
-    { sn: 68,  name: 'Paneer Schezwan Noodles', price: 60 },
-    { sn: 69,  name: 'Paneer Hakka Noodles',  price: 53 },
-    { sn: 70,  name: 'Egg Sezwan Noodles',   price: 53 },
-    { sn: 71,  name: 'Chicken Noodles',       price: 52 },
-    { sn: 72,  name: 'Veg Noodles',           price: 45 },
-    { sn: 73,  name: 'Veg Sezwan Noodles',   price: 50 },
-    { sn: 74,  name: 'Aloo Paratha',          price: 25 },
-    { sn: 75,  name: 'Aloo Cheese Paratha',   price: 35 },
-    { sn: 76,  name: 'Onion Paratha',         price: 25 },
-    { sn: 77,  name: 'Onion Cheese Paratha',  price: 35 },
-    { sn: 78,  name: 'Paneer Paratha',        price: 35 },
-    { sn: 79,  name: 'Paneer Cheese Paratha', price: 45 },
-    { sn: 80,  name: 'Plain Paratha',         price: 10 },
-    { sn: 81,  name: 'Butter Paratha',        price: 13 },
-    { sn: 82,  name: 'Paneer Chilly',         price: 70 },
-    { sn: 83,  name: 'Chicken Chilly',        price: 66 },
-    { sn: 84,  name: 'Chicken 65',            price: 66 },
-    { sn: 85,  name: 'Veg Manchurian Dry',    price: 58 },
-    { sn: 86,  name: 'Chicken Crispy',        price: 90 },
-    { sn: 87,  name: 'Paneer Franky',         price: 30 },
-    { sn: 88,  name: 'Paneer Cheese Franky',  price: 40 },
-    { sn: 89,  name: 'Paneer Tagada Franky',  price: 45 },
-    { sn: 90,  name: 'Veg Franky',            price: 25 },
-    { sn: 91,  name: 'Veg Cheese Franky',     price: 35 },
-    { sn: 92,  name: 'Veg Tagada Franky',     price: 40 },
-    { sn: 93,  name: 'Egg Franky',            price: 30 },
-    { sn: 94,  name: 'Egg Cheese Franky',     price: 40 },
-    { sn: 95,  name: 'Egg Tagada Franky',     price: 45 },
-    { sn: 96,  name: 'Chicken Franky',        price: 35 },
-    { sn: 97,  name: 'Chicken Cheese Franky', price: 45 },
-    { sn: 98,  name: 'Chicken Tagada Franky', price: 50 },
-    { sn: 99,  name: 'Poha',                  price: 25 },
-    { sn: 100, name: 'Idali (2 Piece)',        price: 25 },
-    { sn: 101, name: 'Plain Dosa',             price: 35 },
-    { sn: 102, name: 'Masala Dosa',            price: 40 },
-    { sn: 103, name: 'Samosa (2 Piece)',       price: 30 },
-    { sn: 104, name: 'Omelette',              price: 25 },
-    { sn: 105, name: 'Half Fry',              price: 25 },
-    { sn: 106, name: 'Full Fry',              price: 30 },
-    { sn: 107, name: 'Breakfast',             price: 25 },
-    { sn: 108, name: 'Lunch',                 price: 50 },
-    { sn: 109, name: 'Dinner',                price: 50 },
+// ─── Menu data (all 274 items) ────────────────────────────────────────────────
+// `sn` is the numeric code exactly as it appears in the H2-Canteen_Menu.xlsx file.
+const MENU: { sn: number; name: string; price: number }[] = [
+    { sn:   1, name: 'PNR CHILLY',              price: 70 },
+    { sn:   2, name: 'CHI SHORMA',              price: 55 },
+    { sn:   3, name: 'PNR SHORMA',              price: 55 },
+    { sn:   4, name: 'MUSHROOM CHILLY',         price: 60 },
+    { sn:   5, name: 'CHE BALLS',               price: 53 },
+    { sn:   6, name: 'VEG MANCHURIAN',          price: 58 },
+    { sn:   7, name: 'PNR TIKKA MSL',           price: 75 },
+    { sn:   8, name: 'PNR BTR MASALA',          price: 66 },
+    { sn:   9, name: 'PNR KOLHAPURI',           price: 66 },
+    { sn:  10, name: 'DAL TADKA',               price: 42 },
+    { sn:  11, name: 'DAL FRY',                 price: 33 },
+    { sn:  12, name: 'VEG KADHAI',              price: 37 },
+    { sn:  13, name: 'VEG KOLHAPURI',           price: 37 },
+    { sn:  14, name: 'ALOO MUTTER',             price: 37 },
+    { sn:  15, name: 'ALOO KOBI',               price: 37 },
+    { sn:  16, name: 'PNR KADHAI',              price: 58 },
+    { sn:  17, name: 'PNR MUTTER',              price: 58 },
+    { sn:  18, name: 'VEG SEZ NDLS',            price: 50 },
+    { sn:  19, name: 'VEG HAKKA NDLS',          price: 45 },
+    { sn:  20, name: 'VEG SEZ RICE',            price: 58 },
+    { sn:  21, name: 'VEG MANCHURIAN GR',       price: 58 },
+    { sn:  22, name: 'VEG FR RICE',             price: 49 },
+    { sn:  23, name: 'JEERA RICE',              price: 42 },
+    { sn:  24, name: 'DAL KHICHADI TADKA',      price: 50 },
+    { sn:  25, name: 'VEG BIRYANI',             price: 58 },
+    { sn:  26, name: 'PLAIN RICE',              price: 33 },
+    { sn:  27, name: 'PNR PULAV',               price: 54 },
+    { sn:  28, name: 'PNR BIRYANI',             price: 58 },
+    { sn:  29, name: 'VEG PULAV',               price: 50 },
+    { sn:  30, name: 'CURD RICE',               price: 41 },
+    { sn:  31, name: 'ALOO PARATHA',            price: 21 },
+    { sn:  32, name: 'PNR PARATHA',             price: 29 },
+    { sn:  33, name: 'TANDOORI ROTI',           price: 14 },
+    { sn:  34, name: 'TAVA ROTI',               price: 8 },
+    { sn:  35, name: 'PLAIN PARATHA',           price: 10 },
+    { sn:  36, name: 'BTR TANDOORI',            price: 19 },
+    { sn:  37, name: 'CHI LOLLIPOP',            price: 60 },
+    { sn:  38, name: 'CHI CHILLY',              price: 66 },
+    { sn:  39, name: 'CHI CRISPY',              price: 88 },
+    { sn:  40, name: 'CHI MANCHURIAN',          price: 75 },
+    { sn:  41, name: 'CHI FRY',                 price: 45 },
+    { sn:  42, name: 'BTR CHICKEN',             price: 99 },
+    { sn:  43, name: 'KADHAI CHICKEN',          price: 66 },
+    { sn:  44, name: 'CHI KOLHAPURI',           price: 91 },
+    { sn:  45, name: 'CHI BHUNA',               price: 83 },
+    { sn:  46, name: 'CHI MASALA',              price: 62 },
+    { sn:  47, name: 'CHI HANDI',               price: 66 },
+    { sn:  48, name: 'CHI KADHAI',              price: 66 },
+    { sn:  49, name: 'CHI TIKKA MASALA',        price: 62 },
+    { sn:  50, name: 'CHI BIRYANI',             price: 83 },
+    { sn:  51, name: 'FISH FRY',                price: 0 },
+    { sn:  52, name: 'FISH MASALA',             price: 0 },
+    { sn:  53, name: 'MASALA DOSA',             price: 35 },
+    { sn:  54, name: 'UTTAPPA',                 price: 25 },
+    { sn:  55, name: 'EGG BHURJI',              price: 37 },
+    { sn:  56, name: 'EGG BIRYANI',             price: 60 },
+    { sn:  57, name: 'OMLET',                   price: 19 },
+    { sn:  58, name: 'EGG CURRY',               price: 42 },
+    { sn:  59, name: 'CHI HAKKA NDLS',          price: 52 },
+    { sn:  60, name: 'PRAWNS FR RICE',          price: 60 },
+    { sn:  61, name: 'CHI FR RICE',             price: 58 },
+    { sn:  62, name: 'CHI SEZ FR RICE',         price: 62 },
+    { sn:  63, name: 'VEG FRANKIE',             price: 22 },
+    { sn:  64, name: 'VEG SEZ FRANJIE',         price: 23 },
+    { sn:  65, name: 'VEG TAGDA FRANKIE',       price: 39 },
+    { sn:  66, name: 'VEG CHE FRANKIE',         price: 33 },
+    { sn:  67, name: 'VEG SEZ CHE',             price: 32 },
+    { sn:  68, name: 'EGG FRANKIE',             price: 30 },
+    { sn:  69, name: 'EGG SEZ FRANKIE',         price: 30 },
+    { sn:  70, name: 'EGG TADKA FRANKIE',       price: 44 },
+    { sn:  71, name: 'EGG CHE FRANKIE',         price: 41 },
+    { sn:  72, name: 'EGG SEZ CHE',             price: 40 },
+    { sn:  73, name: 'CHI FRANKIE',             price: 33 },
+    { sn:  74, name: 'CHI SEZ FRANKIE',         price: 33 },
+    { sn:  75, name: 'CHI TAGDA FRANKIE',       price: 50 },
+    { sn:  76, name: 'CHI CHE FRANKIE',         price: 44 },
+    { sn:  77, name: 'TEA',                     price: 10 },
+    { sn:  78, name: 'COFFEE',                  price: 10 },
+    { sn:  79, name: 'MILK',                    price: 18 },
+    { sn:  80, name: 'PLAIN MAGGIE',            price: 25 },
+    { sn:  81, name: 'PLAIN CHE MAGGI',         price: 32 },
+    { sn:  82, name: 'TADKA MAGGII',            price: 30 },
+    { sn:  83, name: 'TADKA CHE MAGGI',         price: 35 },
+    { sn:  84, name: 'FRIED SPL MAGGI',         price: 35 },
+    { sn:  85, name: 'FRIED CHE MAGGI',         price: 45 },
+    { sn:  86, name: 'EGG MAGGI',               price: 30 },
+    { sn:  87, name: 'EGG CHE MAGGI',           price: 40 },
+    { sn:  88, name: 'CHI MAGGI',               price: 35 },
+    { sn:  89, name: 'CHI CHE MAGGI',           price: 45 },
+    { sn:  90, name: 'VEG MAGGI',               price: 35 },
+    { sn:  91, name: 'VG CHE MAGGI',            price: 36 },
+    { sn:  92, name: 'SPICE MAGGI',             price: 25 },
+    { sn:  93, name: 'SPICE CHE MAGGI',         price: 35 },
+    { sn:  94, name: 'VEG FR MAGGI',            price: 30 },
+    { sn:  95, name: 'VEG FR CHE MAGGI',        price: 40 },
+    { sn:  96, name: 'GUDDU PARATHA',           price: 50 },
+    { sn:  97, name: 'CHI PARATHA',             price: 50 },
+    { sn:  98, name: 'MODI FRANKIE',            price: 50 },
+    { sn:  99, name: 'MIX VEG PARATHA',         price: 21 },
+    { sn: 100, name: 'GOBI PARATHA',            price: 21 },
+    { sn: 101, name: 'ONION PARATHA',           price: 21 },
+    { sn: 102, name: 'CHI MANCHRIAN RICE',      price: 77 },
+    { sn: 103, name: 'CHI TRPL RICE',           price: 77 },
+    { sn: 104, name: 'CHI 65 DRY',              price: 66 },
+    { sn: 105, name: 'VEG 65 DRY',              price: 53 },
+    { sn: 106, name: 'CHI SEZ NDLS',            price: 55 },
+    { sn: 107, name: 'EGG BHURJI RICE',         price: 50 },
+    { sn: 108, name: 'CHI BHURJI RICE',         price: 55 },
+    { sn: 109, name: 'PLAIN DOSA',              price: 25 },
+    { sn: 110, name: 'TAgdA DOSA',              price: 50 },
+    { sn: 111, name: 'BOIELD EGG',              price: 10 },
+    { sn: 113, name: 'HALF FRY 2EGG',           price: 22 },
+    { sn: 114, name: 'FULL FRY 2EGG',           price: 40 },
+    { sn: 115, name: 'HOT BORN VITA',           price: 40 },
+    { sn: 116, name: 'HOT CHOCLATE',            price: 40 },
+    { sn: 117, name: 'HALDI DUDH',              price: 20 },
+    { sn: 118, name: 'BADA COFFEE',             price: 27 },
+    { sn: 119, name: 'KURKURE CHAT',            price: 27 },
+    { sn: 120, name: 'LESS CHAT',               price: 55 },
+    { sn: 121, name: 'CHI PULAV',               price: 45 },
+    { sn: 122, name: 'VEG MANCHOUW SOUP',       price: 50 },
+    { sn: 123, name: 'CHI MANCHOUW SOUP',       price: 44 },
+    { sn: 124, name: 'SEV MASALA',              price: 44 },
+    { sn: 125, name: 'SEV TAMATER',             price: 39 },
+    { sn: 126, name: 'BHINDI DRY',              price: 44 },
+    { sn: 127, name: 'BHINDI MASALA',           price: 37 },
+    { sn: 128, name: 'ALOO GOBI',               price: 39 },
+    { sn: 129, name: 'ALOO JEERA',              price: 66 },
+    { sn: 130, name: 'CHI SUKKHA',              price: 66 },
+    { sn: 131, name: 'CHI MOGLAI',              price: 31 },
+    { sn: 132, name: 'PANEER FRANKIE',          price: 28 },
+    { sn: 133, name: 'PNR SEZ',                 price: 42 },
+    { sn: 134, name: 'PNR CHEEESE',             price: 42 },
+    { sn: 135, name: 'PNR SEZ CHEESE',          price: 45 },
+    { sn: 137, name: 'PNR TAGDA',               price: 32 },
+    { sn: 138, name: 'ALOO CHE PARATHA',        price: 40 },
+    { sn: 140, name: 'PNR CHE PARATHA',         price: 32 },
+    { sn: 141, name: 'MIX VEG CHE FRANKIE',     price: 32 },
+    { sn: 142, name: 'GOBI CHE PARATHA',        price: 32 },
+    { sn: 143, name: 'ONION CHE PARATHA',       price: 32 },
+    { sn: 144, name: 'BHINDI RICE',             price: 44 },
+    { sn: 145, name: 'ALOO BHIDNI RICE',        price: 44 },
+    { sn: 146, name: 'ALOO JEERA RICE',         price: 44 },
+    { sn: 147, name: 'TOMATO RICE',             price: 44 },
+    { sn: 148, name: 'PNR FR RICE',             price: 55 },
+    { sn: 149, name: 'PNR SEZ RICE',            price: 58 },
+    { sn: 150, name: 'PNR TRPL RICE',           price: 72 },
+    { sn: 151, name: 'PNR MAN. RICE',           price: 72 },
+    { sn: 152, name: 'VEG TRPL RICE',           price: 66 },
+    { sn: 153, name: 'VEG MAN. RICE',           price: 72 },
+    { sn: 154, name: 'VEG HAKKA NDLS',          price: 45 },
+    { sn: 155, name: 'VEG NOODLS',              price: 45 },
+    { sn: 156, name: 'CHI NDLS',                price: 52 },
+    { sn: 157, name: 'EGG SEZ NDLS',            price: 53 },
+    { sn: 159, name: 'PNR HAKKA NDLS',          price: 50 },
+    { sn: 160, name: 'PNR SEZ NDLS',            price: 53 },
+    { sn: 161, name: 'GANNA JUICE',             price: 15 },
+    { sn: 162, name: 'MOSAMBI JUICE',           price: 33 },
+    { sn: 163, name: 'ANAR JUICE',              price: 33 },
+    { sn: 164, name: 'WATERMELON JUICE',        price: 33 },
+    { sn: 165, name: 'PINAAPLE JUICE',          price: 33 },
+    { sn: 166, name: 'CHIKOO JUICE',            price: 33 },
+    { sn: 167, name: 'BANANA JUICE',            price: 33 },
+    { sn: 168, name: 'ORANGE JUICE',            price: 33 },
+    { sn: 169, name: 'PAPAYA JUICE',            price: 50 },
+    { sn: 170, name: 'APPLE JUICE',             price: 44 },
+    { sn: 171, name: 'CHOCLATE SHAKE',          price: 44 },
+    { sn: 172, name: 'OREO SHAKE',              price: 50 },
+    { sn: 173, name: 'EGG FRIED RICE',          price: 50 },
+    { sn: 174, name: 'VEG SW',                  price: 44 },
+    { sn: 175, name: 'VEG CHE SW',              price: 55 },
+    { sn: 176, name: 'EGG SW',                  price: 45 },
+    { sn: 177, name: 'EGG CHE SW',              price: 60 },
+    { sn: 178, name: 'CHI SW',                  price: 50 },
+    { sn: 179, name: 'CHI CHE SW',              price: 66 },
+    { sn: 180, name: 'PNR SW',                  price: 55 },
+    { sn: 181, name: 'PNR CHE SW',              price: 66 },
+    { sn: 182, name: 'THUMSUP 750ML',           price: 40 },
+    { sn: 183, name: 'COKE 750ML',              price: 40 },
+    { sn: 184, name: 'COKE 250ML',              price: 20 },
+    { sn: 185, name: 'THUMSUP 250ML',           price: 20 },
+    { sn: 186, name: 'SHAKE 250ML',             price: 35 },
+    { sn: 187, name: 'CHI CRISPY',              price: 88 },
+    { sn: 188, name: 'PNR CRISPY',              price: 88 },
+    { sn: 189, name: 'EGG SEZ RICE',            price: 53 },
+    { sn: 190, name: 'CONTAINER',               price: 5 },
+    { sn: 191, name: 'EGG NOODLS',              price: 50 },
+    { sn: 192, name: 'COLD COFFE',              price: 44 },
+    { sn: 193, name: 'STRAWBERRY MILKSHAKE',    price: 33 },
+    { sn: 194, name: 'VANILLA MILKSHAKE',       price: 33 },
+    { sn: 195, name: 'BUTTEIRSCOTCH MILKSHAKE', price: 33 },
+    { sn: 196, name: 'ANJIR MIKLSHAKE',         price: 50 },
+    { sn: 197, name: 'FOOD SALAD',              price: 44 },
+    { sn: 198, name: 'BORAN VITA',              price: 44 },
+    { sn: 199, name: 'MANGO JUS',               price: 39 },
+    { sn: 200, name: 'MANGO MILKSHAK',          price: 39 },
+    { sn: 201, name: 'LICHI MILKSHAKA',         price: 33 },
+    { sn: 202, name: 'COKANAT WATAR',           price: 60 },
+    { sn: 203, name: 'LEMON JUIS',              price: 10 },
+    { sn: 204, name: 'ROSE MILKSHAKE',          price: 33 },
+    { sn: 205, name: 'SITAFAL MILKSHAKE',       price: 44 },
+    { sn: 206, name: 'CHOCO IE SHAKE',          price: 50 },
+    { sn: 207, name: 'CHOCLAT MILKSHAKE',       price: 44 },
+    { sn: 208, name: 'CHICKEN BURGER CHEESE',   price: 60 },
+    { sn: 209, name: 'PHOHA',                   price: 30 },
+    { sn: 210, name: 'BEET JUS',                price: 44 },
+    { sn: 211, name: 'GRAPE JUICE',             price: 44 },
+    { sn: 212, name: 'PAANI PURI',              price: 22 },
+    { sn: 213, name: 'RAGDA PATTIS',            price: 29 },
+    { sn: 214, name: 'ALOO CHAT',               price: 25 },
+    { sn: 215, name: 'DAHI PAPADI CHAAT',       price: 33 },
+    { sn: 216, name: 'BHEL PURI',               price: 22 },
+    { sn: 217, name: 'SAMOSA CHAAT',            price: 28 },
+    { sn: 218, name: 'DAHI PURI',               price: 29 },
+    { sn: 219, name: 'SEV PURI',                price: 29 },
+    { sn: 220, name: 'BATTAR PARATA',           price: 13 },
+    { sn: 221, name: 'AALU BHINDI',             price: 44 },
+    { sn: 222, name: 'PANEER BHURJI',           price: 70 },
+    { sn: 223, name: 'PANNER 65',               price: 70 },
+    { sn: 224, name: 'CHEEE SHEV PURI',         price: 39 },
+    { sn: 225, name: 'GEELA BHEL',              price: 28 },
+    { sn: 226, name: 'SUKHA BHEL',              price: 22 },
+    { sn: 227, name: 'PLAIN PAPDI CHAT',        price: 28 },
+    { sn: 228, name: 'PLAIN PAPDI CH',          price: 28 },
+    { sn: 229, name: 'PLAIN PAPDI CHA',         price: 28 },
+    { sn: 230, name: 'CHEES PAPDI CHAT',        price: 44 },
+    { sn: 231, name: 'CHESS GEELA BHEL',        price: 33 },
+    { sn: 232, name: 'DAHI BHEL PURE',          price: 39 },
+    { sn: 233, name: 'RAGDA PATIS',             price: 29 },
+    { sn: 234, name: 'AALU CHAT',               price: 25 },
+    { sn: 235, name: 'RAGDA PURI',              price: 33 },
+    { sn: 236, name: 'CHEES RAGDA PURI',        price: 50 },
+    { sn: 237, name: 'CHEES DAHI PAPDI CHAT',   price: 50 },
+    { sn: 238, name: 'CHANA MASALA',            price: 44 },
+    { sn: 239, name: 'CHANA MASALA DRY',        price: 50 },
+    { sn: 240, name: 'SADA DOSA',               price: 30 },
+    { sn: 241, name: 'ONION UTTAPA',            price: 35 },
+    { sn: 242, name: 'PAV BHAJI',               price: 50 },
+    { sn: 243, name: 'BTR PAV BHAJI',           price: 60 },
+    { sn: 244, name: 'ESTRA PAV',               price: 10 },
+    { sn: 245, name: 'BATTER PAV',              price: 15 },
+    { sn: 246, name: 'ONIYA DOSA',              price: 35 },
+    { sn: 247, name: 'KIWI JUS',                price: 50 },
+    { sn: 248, name: 'MAST MILAN JUS',          price: 35 },
+    { sn: 249, name: 'GUAVA JUS',               price: 35 },
+    { sn: 250, name: 'OPEN SORMA',              price: 110 },
+    { sn: 251, name: 'MIX JUS',                 price: 40 },
+    { sn: 252, name: 'EDILE',                   price: 30 },
+    { sn: 253, name: 'SAMOSA PLAT',             price: 30 },
+    { sn: 254, name: 'MADU VADA PLAT',          price: 30 },
+    { sn: 255, name: 'VEG STEAM MOMOS',         price: 55 },
+    { sn: 256, name: 'CHICKEN STEAM MOMOS',     price: 60 },
+    { sn: 257, name: 'VEG FRY MOMOS',           price: 60 },
+    { sn: 258, name: 'CHICKEN FRY MOMOS',       price: 65 },
+    { sn: 259, name: 'FRENCH FRIES',            price: 50 },
+    { sn: 260, name: 'JUS ANAR',                price: 40 },
+    { sn: 261, name: 'FRESH ANAR JUS',          price: 50 },
+    { sn: 262, name: 'DARGAN FURT JUS',         price: 60 },
+    { sn: 263, name: 'SUKHA PURE',              price: 22 },
+    { sn: 264, name: 'CHS MASALA DOSA',         price: 45 },
+    { sn: 265, name: 'PALAK PANEER',            price: 70 },
+    { sn: 266, name: 'PANI BOTTLE',             price: 20 },
+    { sn: 267, name: 'BOILDEGG BURJI',          price: 45 },
+    { sn: 268, name: 'ANAR FRESH JUICE',        price: 45 },
+    { sn: 269, name: 'MUSHROOM CHILI',          price: 70 },
+    { sn: 270, name: 'MUSHROOM CHIL FRY',       price: 70 },
+    { sn: 271, name: 'SOYBEAN MASALA',          price: 65 },
+    { sn: 272, name: 'SOYABEAN MASALA DRY',     price: 70 },
+    { sn: 273, name: 'ALLO TIKKI',              price: 40 },
+    { sn: 274, name: 'SP COFFI',                price: 15 },
+    { sn: 275, name: 'SPS PANEER BIRYANI',      price: 65 },
+    { sn: 276, name: 'METHI PARATHA',           price: 30 },
+    { sn: 277, name: 'BROWN BREAD SHAWARMA',    price: 60 },
+    { sn: 278, name: 'SPE CHANA MASALA',        price: 44 },
 ];
-
 // ─── Main ─────────────────────────────────────────────────────────────────────
-
 async function main() {
     // Check if collection already has data to avoid double-seeding
     const existing = await db.collection('posProducts').limit(1).get();
@@ -180,17 +320,14 @@ async function main() {
         console.log('To re-seed, clear the collection first.');
         process.exit(0);
     }
-
     const colRef = db.collection('posProducts');
     const batch = db.batch();
-
     for (const item of MENU) {
-        const cat = getCategory(item.name);
-        const code = genCode(item.name, item.code);
+        const code = genCode(item.name);
         const doc = {
             name: item.name,
             price: item.price,
-            categoryId: cat.toLowerCase().replace(/[\s&]+/g, '-'),
+            categoryId: COMMON_CATEGORY,
             code,
             serialNumber: item.sn,
             isAvailable: true,
@@ -199,11 +336,9 @@ async function main() {
         };
         batch.set(colRef.doc(), doc);
     }
-
     await batch.commit();
     console.log(`✓ Seeded ${MENU.length} items into posProducts`);
 }
-
 main().catch(err => {
     console.error('Seed failed:', err);
     process.exit(1);

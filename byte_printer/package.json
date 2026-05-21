@@ -1,7 +1,7 @@
 {
   "name": "byte-printer",
   "version": "4.1.0",
-  "description": "Local thermal print server for Aroma Dhaba",
+  "description": "Local thermal print server for H2canteen",
   "main": "server.js",
   "bin": "server.js",
   "scripts": {

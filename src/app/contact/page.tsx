@@ -3,8 +3,8 @@ import { Mail, Phone, MapPin, Clock, MessageSquare, Instagram, Facebook } from '
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Contact Us | Aroma Dhaba IIT Bombay',
-  description: 'Get in touch with Aroma Dhaba at IIT Bombay campus. Order via phone, email us, or visit us. 24/7 student food support.',
+  title: 'Contact Us | H2canteen IIT Bombay',
+  description: 'Get in touch with H2canteen at IIT Bombay campus. Order via phone, email us, or visit us. 24/7 student food support.',
 };
 
 export default function ContactPage() {
@@ -31,7 +31,7 @@ export default function ContactPage() {
             <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-8 space-y-6">
               <div>
                 <p className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Merchant Legal Entity Name</p>
-                <p className="text-lg font-bold text-gray-900">AROMAS DELIGHT CATERING SERVICE</p>
+                <p className="text-lg font-bold text-gray-900">H2-Canteen DELIGHT CATERING SERVICE</p>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4 border-t border-gray-100">
                 <div>
@@ -60,7 +60,7 @@ export default function ContactPage() {
                 </div>
                 <div>
                   <p className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">E-Mail ID</p>
-                  <a href="mailto:aromasdhaba@gmail.com" className="text-lg font-bold text-red-600 hover:text-red-700 transition-colors">aromasdhaba@gmail.com</a>
+                  <a href="mailto:H2-Canteen@gmail.com" className="text-lg font-bold text-red-600 hover:text-red-700 transition-colors">H2-Canteen@gmail.com</a>
                 </div>
               </div>
             </div>

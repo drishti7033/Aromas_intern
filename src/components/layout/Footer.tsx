@@ -24,7 +24,7 @@ export default function Footer() {
                         >
                             <UtensilsCrossed size={22} strokeWidth={2.2} />
                             <span className="text-xl font-semibold tracking-tight">
-                                Aromas Dhaba
+                                H2-Canteen 
                             </span>
                         </Link>
 
@@ -140,7 +140,7 @@ export default function Footer() {
                             </a>
 
                             <a
-                                href="mailto:aromasdhaba@gmail.com"
+                                href="mailto:H2-Canteen@gmail.com"
                                 className="flex items-start gap-3 hover:text-zinc-900 transition-colors"
                             >
                                 <Mail
@@ -149,7 +149,7 @@ export default function Footer() {
                                 />
 
                                 <span>
-                                    aromasdhaba@gmail.com
+                                    H2-Canteen@gmail.com
                                 </span>
                             </a>
 
@@ -174,7 +174,7 @@ export default function Footer() {
                 <div className="mt-16 pt-6 border-t border-zinc-200 flex items-center justify-center">
 
     <p className="text-xs text-zinc-400 text-center">
-        © {currentYear} Aromas Dhaba. All rights reserved.
+        © {currentYear} H2-Canteen . All rights reserved.
     </p>
 
 </div>

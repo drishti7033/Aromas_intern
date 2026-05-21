@@ -30,7 +30,7 @@ export default function SEO({
   const localBusinessSchema = {
     '@context': 'https://schema.org',
     '@type': 'LocalBusiness',
-    'name': 'Aroma Dhaba',
+    'name': 'H2canteen',
     'description': description,
     'url': SEO_CONFIG.siteUrl,
     'telephone': SEO_CONFIG.phone,
@@ -51,7 +51,7 @@ export default function SEO({
       <meta property="og:title" content={title} />
       <meta property="og:description" content={description} />
       <meta property="og:url" content={url} />
-      <meta property="og:site_name" content="Aroma Dhaba" />
+      <meta property="og:site_name" content="H2canteen" />
       <meta property="og:type" content={ogType} />
       <meta property="og:image" content={`${SEO_CONFIG.siteUrl}${ogImage}`} />
 

@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import React, { useState, useEffect } from 'react';
 import { X, Apple, Monitor, ShieldAlert, CheckCircle2, Download, Copy, Check, ExternalLink, Play, ChevronDown, ChevronUp, Zap, HelpCircle, Bug, Terminal, Activity, RefreshCw, User } from 'lucide-react';
@@ -362,10 +362,10 @@ export default function PrinterSetupGuide({ isOpen, onClose }: PrinterSetupGuide
                                     command="DEBUG=printer:* node server.js"
                                     description="See detailed printer driver logs."
                                 />
-                                <div className="p-3 rounded-lg bg-red-50/30 dark:bg-red-900/10 border border-red-100/30 dark:border-red-900/20 flex flex-col justify-center items-center text-center gap-2">
-                                    <RefreshCw size={18} className="text-[#9B1B30] dark:text-red-400" />
-                                    <p className="text-[10px] font-black uppercase text-[#9B1B30] dark:text-red-400">Restart System</p>
-                                    <p className="text-[9px] font-medium text-red-600/80 dark:text-red-400/60">If port conflicts or drivers fail.</p>
+                                <div className="p-3 rounded-lg bg-rose-50/30 dark:bg-rose-900/10 border border-rose-100/30 dark:border-rose-900/20 flex flex-col justify-center items-center text-center gap-2">
+                                    <RefreshCw size={18} className="text-[#9B1B30] dark:text-rose-400" />
+                                    <p className="text-[10px] font-black uppercase text-[#9B1B30] dark:text-rose-400">Restart System</p>
+                                    <p className="text-[9px] font-medium text-rose-600/80 dark:text-rose-400/60">If port conflicts or drivers fail.</p>
                                 </div>
                             </div>
                         )}

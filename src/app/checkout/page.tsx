@@ -284,7 +284,7 @@ export default function CheckoutPage() {
                             ❌
                         </div>
                         <h2 className="text-2xl font-bold text-gray-900 mb-2">Store is Closed</h2>
-                        <p className="text-gray-500 mb-6">Aroma Dhaba is currently not accepting new orders. Please try again later.</p>
+                        <p className="text-gray-500 mb-6">H2canteen is currently not accepting new orders. Please try again later.</p>
                         <button onClick={() => router.push('/menu')} className="bg-red-500 text-white font-bold py-3 px-6 rounded-xl hover:bg-red-600 transition-colors">
                             Return to Menu
                         </button>

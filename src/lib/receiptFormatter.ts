@@ -77,7 +77,7 @@ export function formatReceipt(order: Order, token: string): string[] {
         // ── Header ──
         CENTER,
         BOLD_ON,
-        'AROMA DHABA' + NL,
+        'H2canteen' + NL,
         BOLD_OFF,
         NORMAL_SIZE,
         (isPOS ? 'POS Receipt' : 'Kitchen Order') + NL,

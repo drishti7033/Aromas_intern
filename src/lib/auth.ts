@@ -1,9 +1,9 @@
 import { auth } from './firebase';
 import { signInAnonymously, setPersistence, browserLocalPersistence } from 'firebase/auth';
 
-const PHONE_SESSION_KEY = 'aromas_vendor_phone';
-const EMAIL_SESSION_KEY = 'aromas_user_email';
-const EMAIL_EXPIRY_KEY = 'aromas_user_email_expiry';
+const PHONE_SESSION_KEY = 'H2-Canteen_vendor_phone';
+const EMAIL_SESSION_KEY = 'H2-Canteen_user_email';
+const EMAIL_EXPIRY_KEY = 'H2-Canteen_user_email_expiry';
 
 const SESSION_DURATION_MS = 60 * 24 * 60 * 60 * 1000; // 60 days
 
