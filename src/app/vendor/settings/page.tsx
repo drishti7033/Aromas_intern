@@ -443,7 +443,7 @@ export default function VendorSettings() {
                 {/* Edit */}
                 <button
                     onClick={() => openEdit(product)}
-                    className="p-1 rounded-lg text-gray-300 hover:text-indigo-600 hover:bg-indigo-50 transition-colors opacity-0 group-hover:opacity-100"
+                    className="p-1 rounded-lg text-gray-400 hover:text-indigo-600 hover:bg-indigo-50 transition-colors"
                 >
                     <Edit2 size={12} />
                 </button>
@@ -451,7 +451,7 @@ export default function VendorSettings() {
                 {/* Delete */}
                 <button
                     onClick={() => handleDelete(product)}
-                    className="p-1 rounded-lg text-gray-300 hover:text-rose-600 hover:bg-rose-50 transition-colors opacity-0 group-hover:opacity-100"
+                    className="p-1 rounded-lg text-gray-400 hover:text-rose-600 hover:bg-rose-50 transition-colors"
                 >
                     <Trash2 size={12} />
                 </button>
