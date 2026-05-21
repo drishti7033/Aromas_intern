@@ -152,7 +152,7 @@ export async function buildReportWorkbook(
     meta: { dateLabel: string; period: string },
 ): Promise<Buffer> {
     const wb = new ExcelJS.Workbook();
-    wb.creator = 'Aroma Ops';
+    wb.creator = 'ByteBiz';
     wb.created = new Date();
     wb.properties.date1904 = false;
 

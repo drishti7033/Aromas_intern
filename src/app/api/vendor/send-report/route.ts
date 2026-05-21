@@ -73,7 +73,7 @@ export async function POST(req: NextRequest) {
         </div>
       </div>
       <div class="footer">
-        Aroma Ops · H2canteen, IIT Bombay · This is an automated report
+        ByteBiz · H2canteen, IIT Bombay · This is an automated report
       </div>
     </div>
   </div>
@@ -98,7 +98,7 @@ export async function POST(req: NextRequest) {
         }
 
         const { error } = await resend.emails.send({
-            from: 'Aroma Ops <noreply@aroma.in>',
+            from: 'ByteBiz <noreply@aroma.in>',
             to: email,
             subject: subject || 'Sales Report · H2canteen',
             html,

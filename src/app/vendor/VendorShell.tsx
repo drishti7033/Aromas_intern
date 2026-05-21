@@ -71,7 +71,7 @@ function VendorLayoutInner({ children }: { children: React.ReactNode }) {
 
     const activeCount = orders.filter(o => isOrderActiveStatus(o.status)).length;
     useEffect(() => {
-        document.title = activeCount > 0 ? `(${activeCount}) Aroma Ops` : 'Aroma Ops';
+        document.title = activeCount > 0 ? `(${activeCount}) ByteBiz` : 'ByteBiz';
     }, [activeCount]);
 
     const [settlementOpen, setSettlementOpen] = useState(false);

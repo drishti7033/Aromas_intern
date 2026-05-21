@@ -10,6 +10,7 @@
     "build": "next build",
     "start": "next start",
     "seed": "tsx scripts/seed-db.ts",
+    "seed:h2": "tsx scripts/seed-pos-products.ts",
     "add-vendor-email": "tsx scripts/add-vendor-email.ts",
     "lint": "eslint",
     "electron:compile": "tsc -p tsconfig.electron.json && node -e \"require('fs').copyFileSync('electron/splash.html','dist-electron/splash.html')\"",

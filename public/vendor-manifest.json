@@ -1,7 +1,7 @@
 {
   "id": "/vendor",
-  "name": "Aroma Ops",
-  "short_name": "Aroma Ops",
+  "name": "ByteBiz",
+  "short_name": "ByteBiz",
   "description": "Vendor dashboard for H2canteen",
   "start_url": "/vendor",
   "scope": "/vendor",

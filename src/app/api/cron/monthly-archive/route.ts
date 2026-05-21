@@ -88,7 +88,7 @@ export async function GET(req: NextRequest) {
             .reduce((s, o) => s + o.revenue, 0);
 
         const { error } = await resend.emails.send({
-            from: 'Aroma Ops <noreply@aroma.in>',
+            from: 'ByteBiz <noreply@aroma.in>',
             to: vendorEmail,
             subject: `Monthly Archive — ${monthLabel} · H2canteen`,
             html: buildArchiveEmailHtml({
@@ -177,7 +177,7 @@ function buildArchiveEmailHtml(data: {
     </div>
 
     <div style="padding:16px 32px;border-top:1px solid #F3F4F6;">
-      <p style="margin:0;font-size:11px;color:#9CA3AF;">Aroma Ops · IIT Bombay Campus · Automated monthly archive</p>
+      <p style="margin:0;font-size:11px;color:#9CA3AF;">ByteBiz · IIT Bombay Campus · Automated monthly archive</p>
     </div>
   </div>
 </div>

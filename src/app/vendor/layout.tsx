@@ -3,11 +3,11 @@ import VendorShell from './VendorShell';
 
 export const metadata: Metadata = {
     manifest: '/vendor-manifest.json',
-    title: 'Aroma Ops',
+    title: 'ByteBiz',
     appleWebApp: {
         capable: true,
         statusBarStyle: 'default',
-        title: 'Aroma Ops',
+        title: 'ByteBiz',
     },
 };
 

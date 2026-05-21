@@ -1,43 +1,108 @@
-﻿'use client';
+'use client';
 
 import { useVendor } from '@/contexts/VendorContext';
 import { useTheme } from 'next-themes';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import { useThermalPrinter } from '@/hooks/useThermalPrinter';
 import PrinterSetupGuide from '@/components/vendor/PrinterSetupGuide';
 import { useAuth } from '@/contexts/AuthContext';
-import { listenToGSTSettings, updateGSTSettings, toggleProductAvailability, togglePosProductAvailability } from '@/lib/vendor';
-import { GSTSettings } from '@/types';
+import {
+    listenToGSTSettings, updateGSTSettings,
+    toggleProductAvailability, togglePosProductAvailability,
+    addProduct, updateProduct, deleteProduct,
+    addPosProduct, updatePosProduct, deletePosProduct,
+} from '@/lib/vendor';
+import { GSTSettings, Product } from '@/types';
 import {
     Store, Printer, Bell, Palette,
     ChevronDown, Download, ExternalLink, ShieldCheck, Zap, Activity, Clock, Timer, Receipt, Archive,
-    Search, Image as ImageIcon, X,
+    Search, Image as ImageIcon, X, Plus, Edit2, Trash2, FolderPlus, AlertTriangle,
 } from 'lucide-react';
 import { cldUrl, isCloudinaryUrl } from '@/lib/cloudinary';
 import toast from 'react-hot-toast';
 
 type Section = 'General' | 'Hardware' | 'Notifications' | 'Appearance' | 'Pricing' | 'Inventory';
 
+// ─── Category data ────────────────────────────────────────────────────────────
+
+const ONLINE_CATEGORY_ORDER = [
+    'Biryani', 'Chaat', 'Chinese Dry Item', 'Chinese Rice', 'Cold Drinks',
+    'Frankie', 'Indian Rice', 'Non Veg Gravy', 'Noodles', 'Paratha / Roti',
+    'Sandwich', 'Shawrma', 'Veg Gravy',
+];
+
+const POS_CATEGORY_ORDER = [
+    'Biryani', 'Chaat', 'Chinese Dry Item', 'Chinese Rice', 'Cold Drinks',
+    'Frankie', 'Indian Rice', 'Non Veg Gravy', 'Noodles', 'Paratha / Roti',
+    'Sandwich', 'Shawrma', 'Veg Gravy',
+];
+
 const ONLINE_CATEGORY_MAP: Record<string, string> = {
-    'biryani': 'Biryani', 'chaat': 'Chaat', 'chinese-dry': 'Chinese Dry',
+    'biryani': 'Biryani', 'chaat': 'Chaat', 'chinese-dry': 'Chinese Dry Item',
     'chinese-rice': 'Chinese Rice', 'cold-drinks': 'Cold Drinks', 'frankie': 'Frankie',
     'indian-rice': 'Indian Rice', 'non-veg-gravy': 'Non Veg Gravy', 'noodles': 'Noodles',
     'paratha': 'Paratha / Roti', 'paratha-roti': 'Paratha / Roti', 'sandwich': 'Sandwich',
     'shawrma': 'Shawrma', 'veg-gravy': 'Veg Gravy',
 };
+
 const POS_CATEGORY_SLUG_MAP: Record<string, string> = {
-    'biryani': 'Biryani', 'chaat': 'Chaat', 'chinese-dry-item': 'Chinese Dry', 'chinese-rice': 'Chinese Rice',
-    'cold-drinks': 'Cold Drinks', 'frankie': 'Frankie', 'indian-rice': 'Indian Rice',
-    'non-veg-gravy': 'Non Veg Gravy', 'noodles': 'Noodles', 'paratha-/-roti': 'Paratha / Roti',
-    'sandwich': 'Sandwich', 'shawrma': 'Shawrma', 'veg-gravy': 'Veg Gravy',
+    'biryani': 'Biryani', 'chaat': 'Chaat', 'chinese-dry-item': 'Chinese Dry Item',
+    'chinese-rice': 'Chinese Rice', 'cold-drinks': 'Cold Drinks', 'frankie': 'Frankie',
+    'indian-rice': 'Indian Rice', 'non-veg-gravy': 'Non Veg Gravy', 'noodles': 'Noodles',
+    'paratha-/-roti': 'Paratha / Roti', 'paratha': 'Paratha / Roti', 'sandwich': 'Sandwich',
+    'shawrma': 'Shawrma', 'veg-gravy': 'Veg Gravy',
 };
-function getCategory(categoryId: string | undefined, isPOS: boolean): string {
-    if (!categoryId) return '—';
-    const map = isPOS ? POS_CATEGORY_SLUG_MAP : ONLINE_CATEGORY_MAP;
-    return map[categoryId.toLowerCase()] ?? categoryId;
+
+function getOnlineCategory(p: Product): string {
+    if (p.categoryId) {
+        const mapped = ONLINE_CATEGORY_MAP[p.categoryId.toLowerCase()];
+        if (mapped) return mapped;
+    }
+    return p.categoryId ?? 'Other';
 }
 
-function Toggle({ checked, onChange, accent = 'gray' }: { checked: boolean; onChange: () => void; accent?: string }) {
+function getPOSDisplayCategory(p: Product): string {
+    if (p.categoryId) {
+        const fromSlug = POS_CATEGORY_SLUG_MAP[p.categoryId.toLowerCase()];
+        if (fromSlug) return fromSlug;
+    }
+    return p.categoryId ?? 'Other';
+}
+
+function genCode(name: string): string {
+    return name.trim().split(/\s+/)
+        .map(w => w.replace(/[^a-zA-Z]/g, '')[0] ?? '')
+        .filter(c => c !== '')
+        .join('').toLowerCase();
+}
+
+// ─── Modal state ──────────────────────────────────────────────────────────────
+
+interface InventoryModal {
+    open: boolean;
+    editing: Product | null;
+    name: string;
+    price: string;
+    category: string;
+    newCategoryInput: string;
+    showNewCategoryInput: boolean;
+    imageURL: string;
+    imageFile: File | null;
+    imagePreview: string;
+    code: string;
+    serialNumber: string;
+    submitting: boolean;
+}
+
+const EMPTY_MODAL: InventoryModal = {
+    open: false, editing: null, name: '', price: '', category: '',
+    newCategoryInput: '', showNewCategoryInput: false,
+    imageURL: '', imageFile: null, imagePreview: '', code: '', serialNumber: '', submitting: false,
+};
+
+// ─── Shared UI helpers ────────────────────────────────────────────────────────
+
+function Toggle({ checked, onChange }: { checked: boolean; onChange: () => void }) {
     return (
         <button
             onClick={onChange}
@@ -51,9 +116,7 @@ function Toggle({ checked, onChange, accent = 'gray' }: { checked: boolean; onCh
 }
 
 function SettingRow({ label, description, children }: {
-    label: string;
-    description?: string;
-    children: React.ReactNode;
+    label: string; description?: string; children: React.ReactNode;
 }) {
     return (
         <div className="flex items-center justify-between py-4 border-b border-gray-100 last:border-0">
@@ -65,6 +128,8 @@ function SettingRow({ label, description, children }: {
         </div>
     );
 }
+
+// ─── Main component ────────────────────────────────────────────────────────────
 
 export default function VendorSettings() {
     const { isStoreOpen, toggleStore, products, posProducts } = useVendor();
@@ -78,17 +143,56 @@ export default function VendorSettings() {
     const [gst, setGst] = useState<GSTSettings>({ gstEnabled: false, gstType: 'included', gstPercentage: 5 });
     const [gstSaving, setGstSaving] = useState(false);
 
+    // Inventory state
     const [inventoryTab, setInventoryTab] = useState<'online' | 'pos'>('online');
     const [inventorySearch, setInventorySearch] = useState('');
     const [toggling, setToggling] = useState<string | null>(null);
+    const [invModal, setInvModal] = useState<InventoryModal>(EMPTY_MODAL);
+    const [customCategories, setCustomCategories] = useState<string[]>([]);
+    const [newCatModal, setNewCatModal] = useState({ open: false, name: '', saving: false });
 
     useEffect(() => setMounted(true), []);
-
     useEffect(() => {
         const unsub = listenToGSTSettings(setGst);
         return () => unsub();
     }, []);
+
+    const isPOS = inventoryTab === 'pos';
+    const allProducts = isPOS ? posProducts : products;
+    const q = inventorySearch.toLowerCase();
+
+    const filtered = useMemo(() => {
+        if (!q) return allProducts;
+        return allProducts.filter(p =>
+            p.name.toLowerCase().includes(q) ||
+            (p.code ?? '').toLowerCase().includes(q) ||
+            (isPOS ? getPOSDisplayCategory(p) : getOnlineCategory(p)).toLowerCase().includes(q)
+        );
+    }, [allProducts, q, isPOS]);
+
+    const outOfStock = useMemo(() => filtered.filter(p => p.isAvailable === false), [filtered]);
+    const inStock = useMemo(() => filtered.filter(p => p.isAvailable !== false), [filtered]);
+
+    const grouped = useMemo(() => {
+        const map: Record<string, Product[]> = {};
+        for (const p of inStock) {
+            const cat = isPOS ? getPOSDisplayCategory(p) : getOnlineCategory(p);
+            if (!map[cat]) map[cat] = [];
+            map[cat].push(p);
+        }
+        return map;
+    }, [inStock, isPOS]);
+
+    const categoryOrder = isPOS ? POS_CATEGORY_ORDER : ONLINE_CATEGORY_ORDER;
+    const presentCategories = useMemo(() => [
+        ...categoryOrder.filter(c => (grouped[c]?.length ?? 0) > 0),
+        ...Object.keys(grouped).filter(c => !categoryOrder.includes(c)),
+        ...customCategories.filter(c => !grouped[c]),
+    ], [categoryOrder, grouped, customCategories]);
+
     if (!mounted) return null;
+
+    // ─── Handlers ────────────────────────────────────────────────────────────
 
     const saveGST = async () => {
         if (!user) return;
@@ -99,9 +203,273 @@ export default function VendorSettings() {
             toast.success('GST settings saved', { style: { borderRadius: '14px', fontWeight: 600 } });
         } catch (err: unknown) {
             toast.error(err instanceof Error ? err.message : 'Failed to save GST settings');
-        } finally {
-            setGstSaving(false);
+        } finally { setGstSaving(false); }
+    };
+
+    const handleToggle = async (productId: string, currentlyAvailable: boolean) => {
+        if (!user || toggling) return;
+        setToggling(productId);
+        try {
+            const idToken = await user.getIdToken();
+            const phone = phoneNumber ?? '';
+            if (isPOS) await togglePosProductAvailability(productId, !currentlyAvailable, idToken, phone);
+            else await toggleProductAvailability(productId, !currentlyAvailable, idToken, phone);
+        } catch (err: unknown) {
+            toast.error(err instanceof Error ? err.message : 'Failed to update availability');
+        } finally { setToggling(null); }
+    };
+
+    const openAdd = () => setInvModal({ ...EMPTY_MODAL, open: true });
+
+    const openEdit = (product: Product) => {
+        const cat = isPOS ? getPOSDisplayCategory(product) : getOnlineCategory(product);
+        setInvModal({
+            open: true, editing: product,
+            name: product.name,
+            price: (isPOS ? product.price : (product.onlinePrice ?? product.price)).toString(),
+            category: cat,
+            newCategoryInput: '', showNewCategoryInput: false,
+            imageURL: product.imageURL || '',
+            imageFile: null,
+            imagePreview: product.imageURL || '',
+            code: product.code || '',
+            serialNumber: product.serialNumber?.toString() || '',
+            submitting: false,
+        });
+    };
+
+    const closeModal = () => setInvModal(EMPTY_MODAL);
+
+    const handleDelete = async (product: Product) => {
+        if (!confirm(`Delete "${product.name}"? This cannot be undone.`)) return;
+        try {
+            const tok = await user!.getIdToken();
+            const phone = phoneNumber ?? '';
+            if (isPOS) await deletePosProduct(product.id, tok, phone);
+            else await deleteProduct(product.id, tok, phone);
+            toast.success(`${product.name} deleted`);
+        } catch (e) {
+            toast.error(e instanceof Error ? e.message : 'Failed to delete');
         }
+    };
+
+    const handleSubmit = async (e: React.FormEvent) => {
+        e.preventDefault();
+        const finalCategory = invModal.showNewCategoryInput
+            ? invModal.newCategoryInput.trim()
+            : invModal.category;
+
+        if (!invModal.name || !invModal.price || !finalCategory) {
+            toast.error('Please fill all required fields');
+            return;
+        }
+        setInvModal(m => ({ ...m, submitting: true }));
+
+        try {
+            // Upload image to Cloudinary (online only)
+            let finalImageUrl = invModal.imageURL || '';
+            if (!isPOS && invModal.imageFile) {
+                const cloudName = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME;
+                const uploadPreset = process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET;
+                if (!cloudName || !uploadPreset) throw new Error('Cloudinary config missing');
+                const fd = new FormData();
+                fd.append('file', invModal.imageFile);
+                fd.append('upload_preset', uploadPreset);
+                const res = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/image/upload`, { method: 'POST', body: fd });
+                if (!res.ok) throw new Error('Image upload failed');
+                finalImageUrl = (await res.json()).secure_url;
+            }
+
+            // Create new category in Firestore if typed
+            if (invModal.showNewCategoryInput && invModal.newCategoryInput.trim()) {
+                const tok = await user!.getIdToken();
+                await fetch('/api/vendor/categories', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${tok}`,
+                        'x-vendor-phone': phoneNumber ?? '',
+                    },
+                    body: JSON.stringify({ name: invModal.newCategoryInput.trim() }),
+                });
+                // Add to local custom categories so it persists in the dropdown this session
+                if (!customCategories.includes(finalCategory)) {
+                    setCustomCategories(prev => [...prev, finalCategory]);
+                }
+            }
+
+            const tok = await user!.getIdToken();
+            const phone = phoneNumber ?? '';
+            const categoryId = finalCategory.toLowerCase().replace(/[\s/&]+/g, '-').replace(/[^a-z0-9-]/g, '');
+
+            if (isPOS) {
+                const data: Partial<Omit<Product, 'id'>> = {
+                    name: invModal.name,
+                    price: parseFloat(invModal.price),
+                    categoryId,
+                    code: invModal.code.trim() || genCode(invModal.name),
+                    imageURL: '',
+                };
+                if (invModal.serialNumber) data.serialNumber = parseInt(invModal.serialNumber, 10);
+                if (invModal.editing) {
+                    await updatePosProduct(invModal.editing.id, data, tok, phone);
+                    toast.success('POS item updated');
+                } else {
+                    await addPosProduct({
+                        ...data,
+                        isAvailable: true,
+                        serialNumber: invModal.serialNumber ? parseInt(invModal.serialNumber, 10) : posProducts.length + 1,
+                    } as Omit<Product, 'id'>, tok, phone);
+                    toast.success('POS item added');
+                }
+            } else {
+                const data = {
+                    name: invModal.name,
+                    onlinePrice: parseFloat(invModal.price),
+                    price: parseFloat(invModal.price),
+                    categoryId,
+                    category: finalCategory,
+                    imageURL: finalImageUrl,
+                };
+                if (invModal.editing) {
+                    await updateProduct(invModal.editing.id, data, tok, phone);
+                    toast.success('Online item updated');
+                } else {
+                    await addProduct({
+                        ...data,
+                        isAvailable: true,
+                        isOnlineItem: true,
+                        isPOSItem: false,
+                        onlineSerialNumber: products.length + 1,
+                    }, tok, phone);
+                    toast.success('Online item added');
+                }
+            }
+            closeModal();
+        } catch (e) {
+            toast.error(e instanceof Error ? e.message : 'Failed to save');
+            setInvModal(m => ({ ...m, submitting: false }));
+        }
+    };
+
+    const handleCreateCategory = async () => {
+        if (!newCatModal.name.trim()) { toast.error('Enter a category name'); return; }
+        setNewCatModal(m => ({ ...m, saving: true }));
+        try {
+            const tok = await user!.getIdToken();
+            const res = await fetch('/api/vendor/categories', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${tok}`,
+                    'x-vendor-phone': phoneNumber ?? '',
+                },
+                body: JSON.stringify({ name: newCatModal.name.trim() }),
+            });
+            if (!res.ok) throw new Error('Failed to create category');
+            const name = newCatModal.name.trim();
+            if (!customCategories.includes(name)) {
+                setCustomCategories(prev => [...prev, name]);
+            }
+            toast.success(`Category "${name}" created`);
+            setNewCatModal({ open: false, name: '', saving: false });
+        } catch (e) {
+            toast.error(e instanceof Error ? e.message : 'Failed');
+            setNewCatModal(m => ({ ...m, saving: false }));
+        }
+    };
+
+    const dropdownCategories = [
+        ...(isPOS ? POS_CATEGORY_ORDER : ONLINE_CATEGORY_ORDER),
+        ...customCategories.filter(c => !(isPOS ? POS_CATEGORY_ORDER : ONLINE_CATEGORY_ORDER).includes(c)),
+    ];
+
+    // ─── Product row renderer ─────────────────────────────────────────────────
+
+    const renderProductRow = (product: Product, isOOS = false) => {
+        const isAvailable = product.isAvailable !== false;
+        const isLoading = toggling === product.id;
+        const imgSrc = product.imageURL
+            ? (isCloudinaryUrl(product.imageURL) ? cldUrl(product.imageURL, 56) : product.imageURL)
+            : null;
+        const category = isPOS ? getPOSDisplayCategory(product) : getOnlineCategory(product);
+
+        return (
+            <div
+                key={product.id}
+                className={`grid grid-cols-[1fr_72px_80px_28px_28px_44px] gap-2 px-5 py-3 items-center hover:bg-gray-50/70 transition-colors group
+                    ${isOOS ? 'opacity-70' : ''}`}
+            >
+                {/* Product info */}
+                <div className="flex items-center gap-3 min-w-0">
+                    <div className="w-9 h-9 rounded-xl bg-gray-100 overflow-hidden shrink-0 border border-gray-100">
+                        {imgSrc ? (
+                            <img src={imgSrc} alt={product.name} className="w-full h-full object-cover" />
+                        ) : (
+                            <div className="w-full h-full flex items-center justify-center">
+                                <ImageIcon size={13} className="text-gray-300" />
+                            </div>
+                        )}
+                    </div>
+                    <div className="min-w-0">
+                        <p className="text-[13px] font-semibold text-gray-900 truncate">{product.name}</p>
+                        <p className="text-[11px] text-gray-400 truncate">
+                            {category}
+                            {product.code && <span className="ml-1.5 font-mono text-indigo-400">{product.code}</span>}
+                        </p>
+                    </div>
+                </div>
+
+                {/* Price */}
+                <div>
+                    <p className="text-[13px] font-semibold text-gray-900">
+                        ₹{(isPOS ? product.price : (product.onlinePrice ?? product.price)).toLocaleString()}
+                    </p>
+                </div>
+
+                {/* Inventory badge */}
+                <div>
+                    {isOOS ? (
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-rose-50 rounded-lg text-[11px] font-medium text-rose-500">
+                            Out of Stock
+                        </span>
+                    ) : (
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-gray-100 rounded-lg text-[11px] font-medium text-gray-500">
+                            In Stock
+                        </span>
+                    )}
+                </div>
+
+                {/* Edit */}
+                <button
+                    onClick={() => openEdit(product)}
+                    className="p-1 rounded-lg text-gray-300 hover:text-indigo-600 hover:bg-indigo-50 transition-colors opacity-0 group-hover:opacity-100"
+                >
+                    <Edit2 size={12} />
+                </button>
+
+                {/* Delete */}
+                <button
+                    onClick={() => handleDelete(product)}
+                    className="p-1 rounded-lg text-gray-300 hover:text-rose-600 hover:bg-rose-50 transition-colors opacity-0 group-hover:opacity-100"
+                >
+                    <Trash2 size={12} />
+                </button>
+
+                {/* Toggle */}
+                <div className="flex justify-end">
+                    <button
+                        onClick={() => handleToggle(product.id, isAvailable)}
+                        disabled={isLoading}
+                        className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors duration-200 focus:outline-none disabled:opacity-50
+                            ${isAvailable ? 'bg-indigo-600' : 'bg-gray-200'}`}
+                    >
+                        <span className={`inline-block h-4 w-4 transform rounded-full bg-white shadow-sm transition-transform duration-200
+                            ${isAvailable ? 'translate-x-[18px]' : 'translate-x-0.5'}`} />
+                    </button>
+                </div>
+            </div>
+        );
     };
 
     const sections: { id: Section; label: string; icon: React.ReactNode }[] = [
@@ -113,36 +481,15 @@ export default function VendorSettings() {
         { id: 'Appearance', label: 'Appearance', icon: <Palette size={14} /> },
     ];
 
-    const handleToggle = async (productId: string, currentlyAvailable: boolean, isPOS: boolean) => {
-        if (!user || toggling) return;
-        setToggling(productId);
-        try {
-            const idToken = await user.getIdToken();
-            const phone = phoneNumber ?? '';
-            if (isPOS) {
-                await togglePosProductAvailability(productId, !currentlyAvailable, idToken, phone);
-            } else {
-                await toggleProductAvailability(productId, !currentlyAvailable, idToken, phone);
-            }
-        } catch (err: unknown) {
-            toast.error(err instanceof Error ? err.message : 'Failed to update availability');
-        } finally {
-            setToggling(null);
-        }
-    };
-
     return (
         <div className="vendor-workspace h-full overflow-y-auto p-5 pb-10">
 
-            {/* ── HEADER ── */}
             <div className="mb-6">
                 <h1 className="text-[22px] font-bold text-gray-900 tracking-tight">Settings</h1>
                 <p className="text-[13px] text-gray-500 mt-0.5">Operational preferences & system configuration</p>
             </div>
 
-            {/* ── LAYOUT ── */}
             <div className="flex gap-8">
-
                 {/* Left sidebar */}
                 <div className="w-44 shrink-0">
                     <nav className="space-y-0.5">
@@ -156,14 +503,11 @@ export default function VendorSettings() {
                                         : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
                                     }`}
                             >
-                                <span className={activeSection === s.id ? 'text-indigo-500' : 'text-gray-400'}>
-                                    {s.icon}
-                                </span>
+                                <span className={activeSection === s.id ? 'text-indigo-500' : 'text-gray-400'}>{s.icon}</span>
                                 {s.label}
                             </button>
                         ))}
                     </nav>
-
                     <div className="mt-8 pt-6 border-t border-gray-100">
                         <div className="flex items-center gap-1.5 text-[11px] text-gray-400">
                             <Activity size={11} className="text-emerald-500" />
@@ -177,15 +521,12 @@ export default function VendorSettings() {
                 <div className="flex-1 min-w-0">
                     <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden">
 
-                        {/* GENERAL */}
+                        {/* ── GENERAL ── */}
                         {activeSection === 'General' && (
                             <div className="px-6 py-2">
                                 <div className="py-4 border-b border-gray-100">
                                     <p className="text-[10px] font-bold text-gray-500 uppercase tracking-widest mb-4">Store operations</p>
-                                    <SettingRow
-                                        label="Accept orders"
-                                        description="Toggle global store visibility and incoming order acceptance"
-                                    >
+                                    <SettingRow label="Accept orders" description="Toggle global store visibility and incoming order acceptance">
                                         <Toggle checked={isStoreOpen} onChange={toggleStore} />
                                     </SettingRow>
                                 </div>
@@ -211,76 +552,47 @@ export default function VendorSettings() {
                             </div>
                         )}
 
-                        {/* PRICING & GST */}
+                        {/* ── PRICING & GST ── */}
                         {activeSection === 'Pricing' && (
                             <div className="px-6 py-2">
                                 <div className="py-4 border-b border-gray-100">
                                     <p className="text-[10px] font-bold text-gray-500 uppercase tracking-widest mb-4">GST Configuration</p>
-
-                                    <SettingRow
-                                        label="Enable GST"
-                                        description="Show GST as part of the price breakdown on checkout"
-                                    >
-                                        <Toggle
-                                            checked={gst.gstEnabled}
-                                            onChange={() => setGst(g => ({ ...g, gstEnabled: !g.gstEnabled }))}
-                                        />
+                                    <SettingRow label="Enable GST" description="Show GST as part of the price breakdown on checkout">
+                                        <Toggle checked={gst.gstEnabled} onChange={() => setGst(g => ({ ...g, gstEnabled: !g.gstEnabled }))} />
                                     </SettingRow>
-
                                     {gst.gstEnabled && (
                                         <>
                                             <div className="py-4 border-b border-gray-100">
                                                 <p className="text-[14px] font-semibold text-gray-900 mb-1">GST Type</p>
                                                 <p className="text-[12px] text-gray-400 mb-3">How GST is applied to product prices</p>
                                                 <div className="flex gap-3">
-                                                    {(['included', 'excluded'] as const).map((type) => (
-                                                        <button
-                                                            key={type}
-                                                            onClick={() => setGst(g => ({ ...g, gstType: type }))}
+                                                    {(['included', 'excluded'] as const).map(type => (
+                                                        <button key={type} onClick={() => setGst(g => ({ ...g, gstType: type }))}
                                                             className={`flex-1 py-3 px-4 rounded-xl border text-[13px] font-semibold transition-colors text-left
-                                                                ${gst.gstType === type
-                                                                    ? 'border-indigo-500 bg-indigo-50 text-indigo-700'
-                                                                    : 'border-gray-200 text-gray-600 hover:border-gray-300 hover:bg-gray-50'
-                                                                }`}
-                                                        >
+                                                                ${gst.gstType === type ? 'border-indigo-500 bg-indigo-50 text-indigo-700' : 'border-gray-200 text-gray-600 hover:border-gray-300 hover:bg-gray-50'}`}>
                                                             <p className="capitalize">{type}</p>
                                                             <p className={`text-[11px] mt-0.5 font-normal ${gst.gstType === type ? 'text-indigo-500' : 'text-gray-400'}`}>
-                                                                {type === 'included'
-                                                                    ? 'GST already in price'
-                                                                    : 'GST added on top'}
+                                                                {type === 'included' ? 'GST already in price' : 'GST added on top'}
                                                             </p>
                                                         </button>
                                                     ))}
                                                 </div>
                                             </div>
-
                                             <div className="py-4">
                                                 <p className="text-[14px] font-semibold text-gray-900 mb-1">GST Rate</p>
                                                 <p className="text-[12px] text-gray-400 mb-3">Enter the applicable GST percentage</p>
                                                 <div className="flex items-center gap-3">
                                                     <div className="relative flex-1 max-w-[140px]">
-                                                        <input
-                                                            type="number"
-                                                            min={0}
-                                                            max={100}
-                                                            step={0.5}
-                                                            value={gst.gstPercentage}
-                                                            onChange={(e) => setGst(g => ({ ...g, gstPercentage: Math.max(0, Math.min(100, Number(e.target.value))) }))}
-                                                            className="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-[14px] font-semibold text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-200 focus:border-indigo-400 transition pr-8"
-                                                        />
+                                                        <input type="number" min={0} max={100} step={0.5} value={gst.gstPercentage}
+                                                            onChange={e => setGst(g => ({ ...g, gstPercentage: Math.max(0, Math.min(100, Number(e.target.value))) }))}
+                                                            className="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-[14px] font-semibold text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-200 focus:border-indigo-400 transition pr-8" />
                                                         <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[13px] text-gray-400 font-medium">%</span>
                                                     </div>
                                                     <div className="flex gap-2">
                                                         {[5, 12, 18, 28].map(rate => (
-                                                            <button
-                                                                key={rate}
-                                                                onClick={() => setGst(g => ({ ...g, gstPercentage: rate }))}
+                                                            <button key={rate} onClick={() => setGst(g => ({ ...g, gstPercentage: rate }))}
                                                                 className={`px-3 py-2 rounded-lg text-[12px] font-medium border transition-colors
-                                                                    ${gst.gstPercentage === rate
-                                                                        ? 'bg-indigo-600 text-white border-indigo-600'
-                                                                        : 'border-gray-200 text-gray-600 hover:border-gray-300 hover:bg-gray-50'
-                                                                    }`}
-                                                            >
+                                                                    ${gst.gstPercentage === rate ? 'bg-indigo-600 text-white border-indigo-600' : 'border-gray-200 text-gray-600 hover:border-gray-300 hover:bg-gray-50'}`}>
                                                                 {rate}%
                                                             </button>
                                                         ))}
@@ -290,31 +602,18 @@ export default function VendorSettings() {
                                         </>
                                     )}
                                 </div>
-
                                 {gst.gstEnabled && (
                                     <div className="py-4 border-b border-gray-100">
                                         <p className="text-[10px] font-bold text-gray-500 uppercase tracking-widest mb-3">Preview</p>
                                         <div className="bg-gray-50 rounded-xl border border-gray-100 p-4 text-[13px]">
-                                            <div className="flex justify-between text-gray-600 mb-1.5">
-                                                <span>Item total</span>
-                                                <span>₹100.00</span>
-                                            </div>
+                                            <div className="flex justify-between text-gray-600 mb-1.5"><span>Item total</span><span>₹100.00</span></div>
                                             {gst.gstType === 'included' ? (
                                                 <>
-                                                    <div className="flex justify-between text-gray-400 text-[12px] mb-1.5 pl-3">
-                                                        <span>↳ Base price</span>
-                                                        <span>₹{(100 / (1 + gst.gstPercentage / 100)).toFixed(2)}</span>
-                                                    </div>
-                                                    <div className="flex justify-between text-gray-400 text-[12px] mb-1.5 pl-3">
-                                                        <span>↳ GST ({gst.gstPercentage}%)</span>
-                                                        <span>₹{(100 - 100 / (1 + gst.gstPercentage / 100)).toFixed(2)}</span>
-                                                    </div>
+                                                    <div className="flex justify-between text-gray-400 text-[12px] mb-1.5 pl-3"><span>↳ Base price</span><span>₹{(100 / (1 + gst.gstPercentage / 100)).toFixed(2)}</span></div>
+                                                    <div className="flex justify-between text-gray-400 text-[12px] mb-1.5 pl-3"><span>↳ GST ({gst.gstPercentage}%)</span><span>₹{(100 - 100 / (1 + gst.gstPercentage / 100)).toFixed(2)}</span></div>
                                                 </>
                                             ) : (
-                                                <div className="flex justify-between text-gray-400 text-[12px] mb-1.5">
-                                                    <span>GST ({gst.gstPercentage}%)</span>
-                                                    <span>+₹{(100 * gst.gstPercentage / 100).toFixed(2)}</span>
-                                                </div>
+                                                <div className="flex justify-between text-gray-400 text-[12px] mb-1.5"><span>GST ({gst.gstPercentage}%)</span><span>+₹{(100 * gst.gstPercentage / 100).toFixed(2)}</span></div>
                                             )}
                                             <div className="flex justify-between font-bold text-gray-900 pt-2 border-t border-gray-200 mt-1">
                                                 <span>To Pay</span>
@@ -323,174 +622,133 @@ export default function VendorSettings() {
                                         </div>
                                     </div>
                                 )}
-
                                 <div className="py-4">
-                                    <button
-                                        onClick={saveGST}
-                                        disabled={gstSaving}
-                                        className="w-full bg-indigo-600 hover:bg-indigo-700 disabled:bg-indigo-300 text-white font-semibold py-2.5 rounded-xl text-[14px] transition-colors"
-                                    >
+                                    <button onClick={saveGST} disabled={gstSaving}
+                                        className="w-full bg-indigo-600 hover:bg-indigo-700 disabled:bg-indigo-300 text-white font-semibold py-2.5 rounded-xl text-[14px] transition-colors">
                                         {gstSaving ? 'Saving…' : 'Save GST Settings'}
                                     </button>
                                 </div>
                             </div>
                         )}
 
-                        {/* INVENTORY */}
-                        {activeSection === 'Inventory' && (() => {
-                            const isPOS = inventoryTab === 'pos';
-                            const allProducts = isPOS ? posProducts : products;
-                            const q = inventorySearch.toLowerCase();
-                            const filtered = q
-                                ? allProducts.filter(p => p.name.toLowerCase().includes(q) || (p.code ?? '').toLowerCase().includes(q))
-                                : allProducts;
-
-                            return (
-                                <div className="flex flex-col h-full">
-                                    {/* Inventory top bar */}
-                                    <div className="px-5 pt-4 pb-3 border-b border-gray-100 flex items-center gap-3">
-                                        {/* Tab pills */}
-                                        <div className="flex items-center gap-1 bg-gray-100 rounded-xl p-1">
-                                            {(['online', 'pos'] as const).map(tab => (
-                                                <button
-                                                    key={tab}
-                                                    onClick={() => { setInventoryTab(tab); setInventorySearch(''); }}
-                                                    className={`px-3 py-1.5 rounded-lg text-[12px] font-semibold transition-all
-                                                        ${inventoryTab === tab
-                                                            ? 'bg-white text-indigo-700 shadow border border-indigo-100'
-                                                            : 'text-gray-500 hover:text-gray-800'
-                                                        }`}
-                                                >
-                                                    {tab === 'online' ? 'Online Menu' : 'POS Menu'}
-                                                    <span className="ml-1.5 text-[10px] font-normal text-gray-400">
-                                                        {tab === 'online' ? products.length : posProducts.length}
-                                                    </span>
-                                                </button>
-                                            ))}
-                                        </div>
-
-                                        {/* Search */}
-                                        <div className="flex items-center gap-2 flex-1 bg-gray-50 border border-gray-200 rounded-xl px-3 py-2">
-                                            <Search size={13} className="text-gray-400 shrink-0" />
-                                            <input
-                                                type="text"
-                                                placeholder="Search products…"
-                                                value={inventorySearch}
-                                                onChange={e => setInventorySearch(e.target.value)}
-                                                className="flex-1 bg-transparent text-[13px] text-gray-700 placeholder-gray-400 outline-none"
-                                            />
-                                            {inventorySearch && (
-                                                <button onClick={() => setInventorySearch('')} className="text-gray-300 hover:text-gray-500 transition-colors">
-                                                    <X size={12} />
-                                                </button>
-                                            )}
-                                        </div>
-
-                                        <span className="text-[12px] text-gray-400 shrink-0">{filtered.length} items</span>
-                                    </div>
-
-                                    {/* Table header */}
-                                    <div className="grid grid-cols-[1fr_80px_90px_70px] gap-2 px-5 py-2.5 border-b border-gray-100">
-                                        {['Product', 'Price', 'Inventory', 'Status'].map(h => (
-                                            <span key={h} className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">{h}</span>
+                        {/* ── INVENTORY ── */}
+                        {activeSection === 'Inventory' && (
+                            <div className="flex flex-col">
+                                {/* Top bar */}
+                                <div className="px-5 pt-4 pb-3 border-b border-gray-100 flex items-center gap-2.5 flex-wrap">
+                                    {/* Tabs */}
+                                    <div className="flex items-center gap-1 bg-gray-100 rounded-xl p-1">
+                                        {(['online', 'pos'] as const).map(tab => (
+                                            <button key={tab} onClick={() => { setInventoryTab(tab); setInventorySearch(''); }}
+                                                className={`px-3 py-1.5 rounded-lg text-[12px] font-semibold transition-all
+                                                    ${inventoryTab === tab ? 'bg-white text-indigo-700 shadow border border-indigo-100' : 'text-gray-500 hover:text-gray-800'}`}>
+                                                {tab === 'online' ? 'Online Menu' : 'POS Menu'}
+                                                <span className="ml-1.5 text-[10px] font-normal text-gray-400">
+                                                    {tab === 'online' ? products.length : posProducts.length}
+                                                </span>
+                                            </button>
                                         ))}
                                     </div>
 
-                                    {/* Product rows */}
-                                    <div className="overflow-y-auto flex-1 divide-y divide-gray-50">
-                                        {filtered.length === 0 ? (
-                                            <div className="py-12 text-center text-[13px] text-gray-400">No products found</div>
-                                        ) : filtered.map(product => {
-                                            const isAvailable = product.isAvailable !== false;
-                                            const isLoading = toggling === product.id;
-                                            const imgSrc = product.imageURL
-                                                ? (isCloudinaryUrl(product.imageURL) ? cldUrl(product.imageURL, 56) : product.imageURL)
-                                                : null;
-                                            const category = getCategory(product.categoryId, isPOS);
+                                    {/* Search */}
+                                    <div className="flex items-center gap-2 flex-1 bg-gray-50 border border-gray-200 rounded-xl px-3 py-2">
+                                        <Search size={13} className="text-gray-400 shrink-0" />
+                                        <input type="text" placeholder="Search products…" value={inventorySearch}
+                                            onChange={e => setInventorySearch(e.target.value)}
+                                            className="flex-1 bg-transparent text-[13px] text-gray-700 placeholder-gray-400 outline-none" />
+                                        {inventorySearch && (
+                                            <button onClick={() => setInventorySearch('')} className="text-gray-300 hover:text-gray-500 transition-colors">
+                                                <X size={12} />
+                                            </button>
+                                        )}
+                                    </div>
 
-                                            return (
-                                                <div key={product.id} className="grid grid-cols-[1fr_80px_90px_70px] gap-2 px-5 py-3 items-center hover:bg-gray-50/60 transition-colors group">
-                                                    {/* Product col */}
-                                                    <div className="flex items-center gap-3 min-w-0">
-                                                        <div className="w-10 h-10 rounded-xl bg-gray-100 overflow-hidden shrink-0 border border-gray-100">
-                                                            {imgSrc ? (
-                                                                <img src={imgSrc} alt={product.name} className="w-full h-full object-cover" />
-                                                            ) : (
-                                                                <div className="w-full h-full flex items-center justify-center">
-                                                                    <ImageIcon size={14} className="text-gray-300" />
-                                                                </div>
-                                                            )}
-                                                        </div>
-                                                        <div className="min-w-0">
-                                                            <p className="text-[13px] font-semibold text-gray-900 truncate">{product.name}</p>
-                                                            <p className="text-[11px] text-gray-400 truncate">
-                                                                {category}
-                                                                {product.code && <span className="ml-1.5 font-mono text-indigo-400">{product.code}</span>}
-                                                            </p>
-                                                        </div>
+                                    <span className="text-[12px] text-gray-400 shrink-0">{filtered.length} items</span>
+
+                                    {/* New Category */}
+                                    <button onClick={() => setNewCatModal({ open: true, name: '', saving: false })}
+                                        className="flex items-center gap-1.5 px-3 py-2 rounded-xl border border-gray-200 text-[12px] font-medium text-gray-600 hover:bg-gray-50 hover:border-gray-300 transition-colors shrink-0">
+                                        <FolderPlus size={13} />
+                                        New Category
+                                    </button>
+
+                                    {/* Add Product */}
+                                    <button onClick={openAdd}
+                                        className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-[12px] font-medium transition-colors shrink-0">
+                                        <Plus size={13} />
+                                        Add {isPOS ? 'POS' : 'Online'} Item
+                                    </button>
+                                </div>
+
+                                {/* Column headers */}
+                                <div className="grid grid-cols-[1fr_72px_80px_28px_28px_44px] gap-2 px-5 py-2.5 border-b border-gray-100">
+                                    {['Product', 'Price', 'Status', '', '', ''].map((h, i) => (
+                                        <span key={i} className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">{h}</span>
+                                    ))}
+                                </div>
+
+                                <div className="overflow-y-auto max-h-[calc(100vh-340px)]">
+                                    {filtered.length === 0 ? (
+                                        <div className="py-12 text-center text-[13px] text-gray-400">No products found</div>
+                                    ) : (
+                                        <>
+                                            {/* Out of Stock — pinned at top */}
+                                            {outOfStock.length > 0 && (
+                                                <div>
+                                                    <div className="px-5 py-2.5 bg-rose-50 border-b border-rose-100 flex items-center gap-2">
+                                                        <AlertTriangle size={12} className="text-rose-500" />
+                                                        <span className="text-[12px] font-semibold text-rose-600">Out of Stock</span>
+                                                        <span className="text-[11px] text-rose-400">{outOfStock.length} item{outOfStock.length !== 1 ? 's' : ''}</span>
                                                     </div>
-
-                                                    {/* Price col */}
-                                                    <div>
-                                                        <p className="text-[13px] font-semibold text-gray-900">₹{(isPOS ? product.price : (product.onlinePrice ?? product.price)).toLocaleString()}</p>
-                                                    </div>
-
-                                                    {/* Inventory col */}
-                                                    <div>
-                                                        <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-gray-100 rounded-lg text-[11px] font-medium text-gray-500">
-                                                            Unlimited
-                                                        </span>
-                                                    </div>
-
-                                                    {/* Status toggle col */}
-                                                    <div className="flex items-center gap-2">
-                                                        <button
-                                                            onClick={() => handleToggle(product.id, isAvailable, isPOS)}
-                                                            disabled={isLoading}
-                                                            className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors duration-200 focus:outline-none disabled:opacity-50
-                                                                ${isAvailable ? 'bg-indigo-600' : 'bg-gray-200'}`}
-                                                        >
-                                                            <span className={`inline-block h-4 w-4 transform rounded-full bg-white shadow-sm transition-transform duration-200
-                                                                ${isAvailable ? 'translate-x-[18px]' : 'translate-x-0.5'}`} />
-                                                        </button>
+                                                    <div className="divide-y divide-gray-50">
+                                                        {outOfStock.map(p => renderProductRow(p, true))}
                                                     </div>
                                                 </div>
-                                            );
-                                        })}
-                                    </div>
-                                </div>
-                            );
-                        })()}
+                                            )}
 
-                        {/* HARDWARE */}
+                                            {/* Category sections */}
+                                            {presentCategories.map(cat => {
+                                                const items = grouped[cat];
+                                                if (!items?.length) return null;
+                                                return (
+                                                    <div key={cat}>
+                                                        <div className="px-5 py-2.5 bg-gray-50 border-y border-gray-100 flex items-center gap-2">
+                                                            <span className="text-[12px] font-semibold text-gray-700">{cat}</span>
+                                                            <span className="text-[11px] text-gray-400">{items.length} item{items.length !== 1 ? 's' : ''}</span>
+                                                        </div>
+                                                        <div className="divide-y divide-gray-50">
+                                                            {items.map(p => renderProductRow(p))}
+                                                        </div>
+                                                    </div>
+                                                );
+                                            })}
+                                        </>
+                                    )}
+                                </div>
+                            </div>
+                        )}
+
+                        {/* ── HARDWARE ── */}
                         {activeSection === 'Hardware' && (
                             <div className="px-6 py-2">
                                 <div className="py-4">
                                     <div className="flex items-center justify-between mb-4">
                                         <p className="text-[10px] font-bold text-gray-500 uppercase tracking-widest">Thermal printer</p>
-                                        <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium
-                                            ${isConnected ? 'bg-emerald-50 text-emerald-700' : 'bg-gray-100 text-gray-500'}`}>
+                                        <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium ${isConnected ? 'bg-emerald-50 text-emerald-700' : 'bg-gray-100 text-gray-500'}`}>
                                             <span className={`w-1.5 h-1.5 rounded-full ${isConnected ? 'bg-emerald-500' : 'bg-gray-400'}`} />
                                             {isConnected ? 'Connected' : 'Offline'}
                                         </span>
                                     </div>
-
                                     <div className="bg-gray-50 rounded-xl border border-gray-100 p-4">
                                         <div className="flex items-center gap-2 mb-1.5">
                                             <Zap size={13} className="text-amber-500" />
                                             <p className="text-[13px] font-semibold text-gray-900">Auto-print</p>
                                         </div>
-                                        <p className="text-[12px] text-gray-400 mb-4">
-                                            Automatically print kitchen tickets when new orders arrive.
-                                        </p>
-
+                                        <p className="text-[12px] text-gray-400 mb-4">Automatically print kitchen tickets when new orders arrive.</p>
                                         {!isConnected ? (
-                                            <button
-                                                onClick={() => setShowGuide(true)}
-                                                className="flex items-center justify-center gap-2 w-full bg-indigo-600 text-white py-2.5 rounded-xl text-[13px] font-medium hover:bg-indigo-700 transition-colors"
-                                            >
-                                                <Download size={14} />
-                                                Set up printer
+                                            <button onClick={() => setShowGuide(true)}
+                                                className="flex items-center justify-center gap-2 w-full bg-indigo-600 text-white py-2.5 rounded-xl text-[13px] font-medium hover:bg-indigo-700 transition-colors">
+                                                <Download size={14} />Set up printer
                                             </button>
                                         ) : (
                                             <div className="flex items-center justify-between p-3 bg-emerald-50 rounded-xl border border-emerald-100">
@@ -498,40 +756,25 @@ export default function VendorSettings() {
                                                     <ShieldCheck size={14} className="text-emerald-600" />
                                                     <span className="text-[12px] font-medium text-emerald-700">Active connection</span>
                                                 </div>
-                                                <button
-                                                    onClick={() => window.location.reload()}
-                                                    className="text-[12px] text-emerald-600 hover:text-emerald-800 transition-colors"
-                                                >
-                                                    Refresh
-                                                </button>
+                                                <button onClick={() => window.location.reload()} className="text-[12px] text-emerald-600 hover:text-emerald-800 transition-colors">Refresh</button>
                                             </div>
                                         )}
                                     </div>
-
-                                    <button
-                                        onClick={() => setShowGuide(true)}
-                                        className="flex items-center gap-1.5 mt-4 text-[12px] text-gray-400 hover:text-gray-700 transition-colors"
-                                    >
-                                        <ExternalLink size={12} />
-                                        View setup guide
+                                    <button onClick={() => setShowGuide(true)} className="flex items-center gap-1.5 mt-4 text-[12px] text-gray-400 hover:text-gray-700 transition-colors">
+                                        <ExternalLink size={12} />View setup guide
                                     </button>
                                 </div>
                             </div>
                         )}
 
-                        {/* NOTIFICATIONS */}
+                        {/* ── NOTIFICATIONS ── */}
                         {activeSection === 'Notifications' && (
                             <div className="px-6 py-2">
                                 <div className="py-4">
                                     <p className="text-[10px] font-bold text-gray-500 uppercase tracking-widest mb-4">Alert channels</p>
-
-                                    <SettingRow
-                                        label="Sound alerts"
-                                        description="Play an alert sound when new orders come in"
-                                    >
+                                    <SettingRow label="Sound alerts" description="Play an alert sound when new orders come in">
                                         <Toggle checked={true} onChange={() => {}} />
                                     </SettingRow>
-
                                     <div className="py-4 border-b border-gray-100">
                                         <div className="flex items-center justify-between mb-3">
                                             <div>
@@ -544,11 +787,7 @@ export default function VendorSettings() {
                                             <div className="h-full bg-indigo-500 rounded-full" style={{ width: '80%' }} />
                                         </div>
                                     </div>
-
-                                    <SettingRow
-                                        label="Email alerts"
-                                        description="Receive a daily summary at your registered email"
-                                    >
+                                    <SettingRow label="Email alerts" description="Receive a daily summary at your registered email">
                                         <div className="flex items-center gap-3">
                                             <div className="flex items-center gap-2 bg-gray-50 border border-gray-100 rounded-lg px-3 py-1.5 text-[12px] text-gray-600 cursor-pointer hover:bg-gray-100 transition-colors">
                                                 Daily @ 22:00 <ChevronDown size={12} className="text-gray-400 ml-1" />
@@ -556,11 +795,7 @@ export default function VendorSettings() {
                                             <Toggle checked={false} onChange={() => {}} />
                                         </div>
                                     </SettingRow>
-
-                                    <SettingRow
-                                        label="SMS alerts"
-                                        description="Emergency fallback notifications via SMS"
-                                    >
+                                    <SettingRow label="SMS alerts" description="Emergency fallback notifications via SMS">
                                         <div className="flex items-center gap-3">
                                             <span className="text-[12px] text-gray-400">+91 ••• ••• 0892</span>
                                             <Toggle checked={true} onChange={() => {}} />
@@ -570,22 +805,14 @@ export default function VendorSettings() {
                             </div>
                         )}
 
-                        {/* APPEARANCE */}
+                        {/* ── APPEARANCE ── */}
                         {activeSection === 'Appearance' && (
                             <div className="px-6 py-2">
                                 <div className="py-4">
                                     <p className="text-[10px] font-bold text-gray-500 uppercase tracking-widest mb-4">Theme</p>
-
-                                    <SettingRow
-                                        label="Night mode"
-                                        description="Switch to a dark-themed interface"
-                                    >
-                                        <Toggle
-                                            checked={theme === 'dark'}
-                                            onChange={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
-                                        />
+                                    <SettingRow label="Night mode" description="Switch to a dark-themed interface">
+                                        <Toggle checked={theme === 'dark'} onChange={() => setTheme(theme === 'dark' ? 'light' : 'dark')} />
                                     </SettingRow>
-
                                     <div className="py-4">
                                         <p className="text-[14px] font-semibold text-gray-900 mb-1">Accent color</p>
                                         <p className="text-[12px] text-gray-400 mb-4">Choose a highlight color for the interface</p>
@@ -596,17 +823,13 @@ export default function VendorSettings() {
                                                 { color: '#111827', label: 'Slate', ring: 'ring-gray-300', active: false },
                                                 { color: '#EF4444', label: 'Red', ring: 'ring-rose-200', active: false },
                                             ].map(accent => (
-                                                <button
-                                                    key={accent.color}
-                                                    title={accent.label}
+                                                <button key={accent.color} title={accent.label}
                                                     className={`w-7 h-7 rounded-full border-2 border-white ring-2 ${accent.ring} transition-transform hover:scale-110 ${accent.active ? 'scale-110' : ''}`}
-                                                    style={{ background: accent.color }}
-                                                />
+                                                    style={{ background: accent.color }} />
                                             ))}
                                         </div>
                                     </div>
                                 </div>
-
                                 <div className="pb-4 pt-2">
                                     <p className="text-[10px] font-bold text-gray-500 uppercase tracking-widest mb-4">About</p>
                                     <div className="space-y-2">
@@ -625,6 +848,181 @@ export default function VendorSettings() {
             </div>
 
             <PrinterSetupGuide isOpen={showGuide} onClose={() => setShowGuide(false)} />
+
+            {/* ── ADD / EDIT PRODUCT MODAL ── */}
+            {invModal.open && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/30 backdrop-blur-sm">
+                    <div className="bg-white rounded-2xl w-full max-w-md shadow-2xl border border-gray-100 overflow-hidden">
+                        <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
+                            <h3 className="text-[15px] font-semibold text-gray-900">
+                                {invModal.editing
+                                    ? `Edit ${isPOS ? 'POS' : 'Online'} Item`
+                                    : `Add ${isPOS ? 'POS' : 'Online'} Item`}
+                            </h3>
+                            <button onClick={closeModal} className="p-1.5 rounded-lg text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition-colors">
+                                <X size={16} />
+                            </button>
+                        </div>
+
+                        <form onSubmit={handleSubmit} className="p-6 space-y-4 max-h-[80vh] overflow-y-auto">
+                            {/* POS-only fields: serial + code */}
+                            {isPOS && (
+                                <div className="grid grid-cols-2 gap-4">
+                                    <div>
+                                        <label className="block text-[12px] font-medium text-gray-700 mb-1.5">Serial No.</label>
+                                        <input type="number" min="1" value={invModal.serialNumber}
+                                            onChange={e => setInvModal(m => ({ ...m, serialNumber: e.target.value }))}
+                                            placeholder="e.g. 98"
+                                            className="w-full px-3.5 py-2.5 rounded-xl bg-gray-50 border border-gray-200 text-[13px] text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-gray-400 transition-colors" />
+                                    </div>
+                                    <div>
+                                        <label className="block text-[12px] font-medium text-gray-700 mb-1.5">Short Code</label>
+                                        <input type="text" value={invModal.code}
+                                            onChange={e => setInvModal(m => ({ ...m, code: e.target.value.toLowerCase() }))}
+                                            placeholder="e.g. ctf"
+                                            className="w-full px-3.5 py-2.5 rounded-xl bg-gray-50 border border-gray-200 text-[13px] font-mono text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-gray-400 transition-colors" />
+                                        <p className="text-[10px] text-gray-400 mt-1">Auto from initials if blank</p>
+                                    </div>
+                                </div>
+                            )}
+
+                            {/* Item name */}
+                            <div>
+                                <label className="block text-[12px] font-medium text-gray-700 mb-1.5">Item name *</label>
+                                <input type="text" required value={invModal.name}
+                                    onChange={e => {
+                                        const name = e.target.value;
+                                        setInvModal(m => ({ ...m, name, code: isPOS && !m.editing ? (m.code || genCode(name)) : m.code }));
+                                    }}
+                                    placeholder="e.g. Paneer Tikka"
+                                    className="w-full px-3.5 py-2.5 rounded-xl bg-gray-50 border border-gray-200 text-[13px] text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-gray-400 transition-colors" />
+                            </div>
+
+                            {/* Price + Category */}
+                            <div className="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label className="block text-[12px] font-medium text-gray-700 mb-1.5">
+                                        {isPOS ? 'POS Price (₹) *' : 'Online Price (₹) *'}
+                                    </label>
+                                    <input type="number" required min="0" step="1" value={invModal.price}
+                                        onChange={e => setInvModal(m => ({ ...m, price: e.target.value }))}
+                                        placeholder="0"
+                                        className="w-full px-3.5 py-2.5 rounded-xl bg-gray-50 border border-gray-200 text-[13px] text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-gray-400 transition-colors" />
+                                </div>
+                                <div>
+                                    <label className="block text-[12px] font-medium text-gray-700 mb-1.5">Category *</label>
+                                    {invModal.showNewCategoryInput ? (
+                                        <div className="flex gap-1.5">
+                                            <input type="text" value={invModal.newCategoryInput} autoFocus
+                                                onChange={e => setInvModal(m => ({ ...m, newCategoryInput: e.target.value }))}
+                                                placeholder="e.g. Desserts"
+                                                className="flex-1 px-3.5 py-2.5 rounded-xl bg-gray-50 border border-gray-200 text-[13px] text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-gray-400 transition-colors" />
+                                            <button type="button" onClick={() => setInvModal(m => ({ ...m, showNewCategoryInput: false, newCategoryInput: '' }))}
+                                                className="p-2.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-500 transition-colors">
+                                                <X size={13} />
+                                            </button>
+                                        </div>
+                                    ) : (
+                                        <select required value={invModal.category}
+                                            onChange={e => {
+                                                if (e.target.value === '__new__') {
+                                                    setInvModal(m => ({ ...m, showNewCategoryInput: true, category: '' }));
+                                                } else {
+                                                    setInvModal(m => ({ ...m, category: e.target.value }));
+                                                }
+                                            }}
+                                            className="w-full px-3.5 py-2.5 rounded-xl bg-gray-50 border border-gray-200 text-[13px] text-gray-900 focus:outline-none focus:border-gray-400 transition-colors">
+                                            <option value="">Select category</option>
+                                            {dropdownCategories.map(c => (
+                                                <option key={c} value={c}>{c}</option>
+                                            ))}
+                                            <option value="__new__">＋ Create new category…</option>
+                                        </select>
+                                    )}
+                                </div>
+                            </div>
+
+                            {/* Image upload — online only */}
+                            {!isPOS && (
+                                <div>
+                                    <label className="block text-[12px] font-medium text-gray-700 mb-1.5">Image</label>
+                                    {invModal.imagePreview ? (
+                                        <div className="relative w-full h-36 rounded-xl overflow-hidden bg-gray-100 group">
+                                            <img src={invModal.imagePreview} alt="Preview" className="w-full h-full object-cover" />
+                                            <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                                                <button type="button"
+                                                    onClick={() => setInvModal(m => ({ ...m, imageFile: null, imagePreview: '', imageURL: '' }))}
+                                                    className="bg-white text-gray-900 px-3 py-1.5 rounded-lg text-[12px] font-medium hover:bg-gray-100 transition-colors">
+                                                    Remove image
+                                                </button>
+                                            </div>
+                                        </div>
+                                    ) : (
+                                        <label className="flex flex-col items-center justify-center w-full h-28 border-2 border-dashed border-gray-200 rounded-xl bg-gray-50 hover:bg-gray-100 cursor-pointer transition-colors">
+                                            <ImageIcon size={18} className="text-gray-400 mb-1.5" />
+                                            <p className="text-[12px] text-gray-400">Upload image</p>
+                                            <p className="text-[10px] text-gray-300 mt-0.5">Uploads directly to Cloudinary</p>
+                                            <input type="file" accept="image/*" onChange={e => {
+                                                const file = e.target.files?.[0];
+                                                if (file) setInvModal(m => ({ ...m, imageFile: file, imagePreview: URL.createObjectURL(file), imageURL: '' }));
+                                            }} className="hidden" />
+                                        </label>
+                                    )}
+                                </div>
+                            )}
+
+                            <div className="flex gap-3 pt-1">
+                                <button type="button" onClick={closeModal}
+                                    className="flex-1 px-4 py-2.5 rounded-xl text-[13px] font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 transition-colors">
+                                    Cancel
+                                </button>
+                                <button type="submit" disabled={invModal.submitting}
+                                    className="flex-1 px-4 py-2.5 rounded-xl text-[13px] font-medium text-white bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 transition-colors">
+                                    {invModal.submitting ? 'Saving…' : invModal.editing ? 'Save changes' : 'Add item'}
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            )}
+
+            {/* ── NEW CATEGORY MODAL ── */}
+            {newCatModal.open && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/30 backdrop-blur-sm">
+                    <div className="bg-white rounded-2xl w-full max-w-sm shadow-2xl border border-gray-100 overflow-hidden">
+                        <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
+                            <h3 className="text-[15px] font-semibold text-gray-900">Create New Category</h3>
+                            <button onClick={() => setNewCatModal({ open: false, name: '', saving: false })}
+                                className="p-1.5 rounded-lg text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition-colors">
+                                <X size={16} />
+                            </button>
+                        </div>
+                        <div className="p-6 space-y-4">
+                            <div>
+                                <label className="block text-[12px] font-medium text-gray-700 mb-1.5">Category name *</label>
+                                <input type="text" autoFocus value={newCatModal.name}
+                                    onChange={e => setNewCatModal(m => ({ ...m, name: e.target.value }))}
+                                    onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); handleCreateCategory(); } }}
+                                    placeholder="e.g. Desserts"
+                                    className="w-full px-3.5 py-2.5 rounded-xl bg-gray-50 border border-gray-200 text-[13px] text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-gray-400 transition-colors" />
+                                <p className="text-[11px] text-gray-400 mt-1.5">
+                                    This will create a new category in your catalog.
+                                </p>
+                            </div>
+                            <div className="flex gap-3">
+                                <button type="button" onClick={() => setNewCatModal({ open: false, name: '', saving: false })}
+                                    className="flex-1 px-4 py-2.5 rounded-xl text-[13px] font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 transition-colors">
+                                    Cancel
+                                </button>
+                                <button type="button" onClick={handleCreateCategory} disabled={newCatModal.saving}
+                                    className="flex-1 px-4 py-2.5 rounded-xl text-[13px] font-medium text-white bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 transition-colors">
+                                    {newCatModal.saving ? 'Creating…' : 'Create Category'}
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            )}
         </div>
     );
 }
