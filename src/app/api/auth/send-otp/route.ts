@@ -27,12 +27,10 @@ export async function POST(request: NextRequest) {
             return NextResponse.json({ error: 'Too many requests. Please wait 10 minutes.' }, { status: 429 });
         }
 
-        // Generate OTP and store in Redis with 5-min TTL
         const otp = generateOTP();
         const redisKey = `user-otp:${normalizedEmail}`;
-        await redis.set(redisKey, otp, { ex: 300 }); // 5 minutes
 
-        // Send email via Resend
+        // Send email first — only store OTP if email succeeds
         const { error } = await resend.emails.send({
             from: 'H2canteen <noreply@h2canteen.in>',
             to: [normalizedEmail],
@@ -47,7 +45,7 @@ export async function POST(request: NextRequest) {
                     </div>
 
                     <h2 style="text-align: center; font-size: 18px; font-weight: 700; color: #0f172a; margin: 0 0 8px;">Your login code</h2>
-                    <p style="text-align: center; font-size: 14px; color: #64748b; margin: 0 0 28px;">Use this code to sign in. It expires in 5 minutes.</p>
+                    <p style="text-align: center; font-size: 14px; color: #64748b; margin: 0 0 28px;">Use this code to sign in. It expires in 10 minutes.</p>
 
                     <div style="background: #f8fafc; border: 2px solid #e2e8f0; border-radius: 16px; padding: 28px; text-align: center; margin-bottom: 24px;">
                         <span style="font-size: 44px; font-weight: 900; color: #0B6F3A; letter-spacing: 12px; font-family: 'Courier New', monospace;">${otp}</span>
@@ -62,6 +60,9 @@ export async function POST(request: NextRequest) {
             console.error('Resend error:', error);
             return NextResponse.json({ error: 'Failed to send email. Please try again.' }, { status: 500 });
         }
+
+        // Store OTP in Redis with 10-min TTL only after email is confirmed sent
+        await redis.set(redisKey, otp, { ex: 600 });
 
         return NextResponse.json({ success: true });
     } catch (err) {

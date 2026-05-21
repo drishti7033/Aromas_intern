@@ -41,12 +41,10 @@ export async function POST(request: NextRequest) {
             return NextResponse.json({ error: 'This email is not registered as a vendor.' }, { status: 403 });
         }
 
-        // Generate OTP and store in Redis with 5-min TTL
         const otp = generateOTP();
         const redisKey = `vendor-otp:${normalizedEmail}`;
-        await getRedis().set(redisKey, otp, { ex: 300 }); // 5 minutes
 
-        // Send email via Resend
+        // Send email first — only store OTP if email succeeds
         const { error } = await getResend().emails.send({
             from: 'Aroma Ops <noreply@h2canteen.in>',
             to: [normalizedEmail],
@@ -78,6 +76,9 @@ export async function POST(request: NextRequest) {
             console.error('Resend error:', error);
             return NextResponse.json({ error: 'Failed to send email. Please try again.' }, { status: 500 });
         }
+
+        // Store OTP in Redis with 10-min TTL only after email is confirmed sent
+        await getRedis().set(redisKey, otp, { ex: 600 });
 
         return NextResponse.json({ success: true });
     } catch (err) {
