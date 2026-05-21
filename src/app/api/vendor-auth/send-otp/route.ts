@@ -48,7 +48,7 @@ export async function POST(request: NextRequest) {
 
         // Send email via Resend
         const { error } = await getResend().emails.send({
-            from: 'Aroma Ops <noreply@aroma.in>',
+            from: 'Aroma Ops <noreply@h2canteen.in>',
             to: [normalizedEmail],
             subject: `Your Aroma Ops login code: ${otp}`,
             html: `
