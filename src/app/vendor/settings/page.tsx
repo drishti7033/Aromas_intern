@@ -149,13 +149,34 @@ export default function VendorSettings() {
     const [toggling, setToggling] = useState<string | null>(null);
     const [invModal, setInvModal] = useState<InventoryModal>(EMPTY_MODAL);
     const [customCategories, setCustomCategories] = useState<string[]>([]);
-    const [newCatModal, setNewCatModal] = useState({ open: false, name: '', saving: false });
+    const [firestoreCategories, setFirestoreCategories] = useState<string[]>([]);
+    const [newCatModal, setNewCatModal] = useState<{
+        open: boolean; name: string; saving: boolean;
+        imageFile: File | null; imagePreview: string;
+    }>({ open: false, name: '', saving: false, imageFile: null, imagePreview: '' });
 
     useEffect(() => setMounted(true), []);
     useEffect(() => {
         const unsub = listenToGSTSettings(setGst);
         return () => unsub();
     }, []);
+
+    // Load all Firestore categories on mount so newly created ones survive page reload
+    useEffect(() => {
+        if (!user) return;
+        user.getIdToken().then(tok => {
+            fetch('/api/vendor/categories', {
+                headers: { 'Authorization': `Bearer ${tok}`, 'x-vendor-phone': phoneNumber ?? '' },
+            })
+                .then(r => r.ok ? r.json() : null)
+                .then(data => {
+                    if (!data?.categories) return;
+                    const names: string[] = data.categories.map((c: { name: string }) => c.name);
+                    setFirestoreCategories(names);
+                })
+                .catch(() => { });
+        });
+    }, [user, phoneNumber]);
 
     const isPOS = inventoryTab === 'pos';
     const allProducts = isPOS ? posProducts : products;
@@ -189,6 +210,12 @@ export default function VendorSettings() {
         ...Object.keys(grouped).filter(c => !categoryOrder.includes(c)),
         ...customCategories.filter(c => !grouped[c]),
     ], [categoryOrder, grouped, customCategories]);
+
+    const dropdownCategories = useMemo(() => {
+        const base = isPOS ? POS_CATEGORY_ORDER : ONLINE_CATEGORY_ORDER;
+        const extras = [...firestoreCategories, ...customCategories].filter(c => !base.includes(c));
+        return [...base, ...extras.filter((c, i, arr) => arr.indexOf(c) === i)];
+    }, [isPOS, firestoreCategories, customCategories]);
 
     if (!mounted) return null;
 
@@ -356,6 +383,20 @@ export default function VendorSettings() {
         if (!newCatModal.name.trim()) { toast.error('Enter a category name'); return; }
         setNewCatModal(m => ({ ...m, saving: true }));
         try {
+            // Upload category image to Cloudinary if provided
+            let imageURL = '';
+            if (newCatModal.imageFile) {
+                const cloudName = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME;
+                const uploadPreset = process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET;
+                if (!cloudName || !uploadPreset) throw new Error('Cloudinary config missing');
+                const fd = new FormData();
+                fd.append('file', newCatModal.imageFile);
+                fd.append('upload_preset', uploadPreset);
+                const r = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/image/upload`, { method: 'POST', body: fd });
+                if (!r.ok) throw new Error('Image upload failed');
+                imageURL = (await r.json()).secure_url;
+            }
+
             const tok = await user!.getIdToken();
             const res = await fetch('/api/vendor/categories', {
                 method: 'POST',
@@ -364,25 +405,19 @@ export default function VendorSettings() {
                     'Authorization': `Bearer ${tok}`,
                     'x-vendor-phone': phoneNumber ?? '',
                 },
-                body: JSON.stringify({ name: newCatModal.name.trim() }),
+                body: JSON.stringify({ name: newCatModal.name.trim(), imageURL }),
             });
             if (!res.ok) throw new Error('Failed to create category');
             const name = newCatModal.name.trim();
-            if (!customCategories.includes(name)) {
-                setCustomCategories(prev => [...prev, name]);
-            }
+            if (!customCategories.includes(name)) setCustomCategories(prev => [...prev, name]);
+            if (!firestoreCategories.includes(name)) setFirestoreCategories(prev => [...prev, name]);
             toast.success(`Category "${name}" created`);
-            setNewCatModal({ open: false, name: '', saving: false });
+            setNewCatModal({ open: false, name: '', saving: false, imageFile: null, imagePreview: '' });
         } catch (e) {
             toast.error(e instanceof Error ? e.message : 'Failed');
             setNewCatModal(m => ({ ...m, saving: false }));
         }
     };
-
-    const dropdownCategories = [
-        ...(isPOS ? POS_CATEGORY_ORDER : ONLINE_CATEGORY_ORDER),
-        ...customCategories.filter(c => !(isPOS ? POS_CATEGORY_ORDER : ONLINE_CATEGORY_ORDER).includes(c)),
-    ];
 
     // ─── Product row renderer ─────────────────────────────────────────────────
 
@@ -666,7 +701,7 @@ export default function VendorSettings() {
                                     <span className="text-[12px] text-gray-400 shrink-0">{filtered.length} items</span>
 
                                     {/* New Category */}
-                                    <button onClick={() => setNewCatModal({ open: true, name: '', saving: false })}
+                                    <button onClick={() => setNewCatModal({ open: true, name: '', saving: false, imageFile: null, imagePreview: '' })}
                                         className="flex items-center gap-1.5 px-3 py-2 rounded-xl border border-gray-200 text-[12px] font-medium text-gray-600 hover:bg-gray-50 hover:border-gray-300 transition-colors shrink-0">
                                         <FolderPlus size={13} />
                                         New Category
@@ -992,7 +1027,7 @@ export default function VendorSettings() {
                     <div className="bg-white rounded-2xl w-full max-w-sm shadow-2xl border border-gray-100 overflow-hidden">
                         <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
                             <h3 className="text-[15px] font-semibold text-gray-900">Create New Category</h3>
-                            <button onClick={() => setNewCatModal({ open: false, name: '', saving: false })}
+                            <button onClick={() => setNewCatModal({ open: false, name: '', saving: false, imageFile: null, imagePreview: '' })}
                                 className="p-1.5 rounded-lg text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition-colors">
                                 <X size={16} />
                             </button>
@@ -1002,21 +1037,45 @@ export default function VendorSettings() {
                                 <label className="block text-[12px] font-medium text-gray-700 mb-1.5">Category name *</label>
                                 <input type="text" autoFocus value={newCatModal.name}
                                     onChange={e => setNewCatModal(m => ({ ...m, name: e.target.value }))}
-                                    onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); handleCreateCategory(); } }}
+                                    onKeyDown={e => { if (e.key === 'Enter' && !newCatModal.saving) { e.preventDefault(); handleCreateCategory(); } }}
                                     placeholder="e.g. Desserts"
                                     className="w-full px-3.5 py-2.5 rounded-xl bg-gray-50 border border-gray-200 text-[13px] text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-gray-400 transition-colors" />
-                                <p className="text-[11px] text-gray-400 mt-1.5">
-                                    This will create a new category in your catalog.
-                                </p>
                             </div>
-                            <div className="flex gap-3">
-                                <button type="button" onClick={() => setNewCatModal({ open: false, name: '', saving: false })}
+
+                            {/* Category image upload */}
+                            <div>
+                                <label className="block text-[12px] font-medium text-gray-700 mb-1.5">Category image</label>
+                                {newCatModal.imagePreview ? (
+                                    <div className="relative w-full h-32 rounded-xl overflow-hidden bg-gray-100 group">
+                                        <img src={newCatModal.imagePreview} alt="Preview" className="w-full h-full object-cover" />
+                                        <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                                            <button type="button"
+                                                onClick={() => setNewCatModal(m => ({ ...m, imageFile: null, imagePreview: '' }))}
+                                                className="bg-white text-gray-900 px-3 py-1.5 rounded-lg text-[12px] font-medium hover:bg-gray-100 transition-colors">
+                                                Remove
+                                            </button>
+                                        </div>
+                                    </div>
+                                ) : (
+                                    <label className="flex flex-col items-center justify-center w-full h-24 border-2 border-dashed border-gray-200 rounded-xl bg-gray-50 hover:bg-gray-100 cursor-pointer transition-colors">
+                                        <ImageIcon size={16} className="text-gray-400 mb-1" />
+                                        <p className="text-[12px] text-gray-400">Upload category image</p>
+                                        <input type="file" accept="image/*" onChange={e => {
+                                            const file = e.target.files?.[0];
+                                            if (file) setNewCatModal(m => ({ ...m, imageFile: file, imagePreview: URL.createObjectURL(file) }));
+                                        }} className="hidden" />
+                                    </label>
+                                )}
+                            </div>
+
+                            <div className="flex gap-3 pt-1">
+                                <button type="button" onClick={() => setNewCatModal({ open: false, name: '', saving: false, imageFile: null, imagePreview: '' })}
                                     className="flex-1 px-4 py-2.5 rounded-xl text-[13px] font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 transition-colors">
                                     Cancel
                                 </button>
                                 <button type="button" onClick={handleCreateCategory} disabled={newCatModal.saving}
                                     className="flex-1 px-4 py-2.5 rounded-xl text-[13px] font-medium text-white bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 transition-colors">
-                                    {newCatModal.saving ? 'Creating…' : 'Create Category'}
+                                    {newCatModal.saving ? (newCatModal.imageFile ? 'Uploading…' : 'Creating…') : 'Create Category'}
                                 </button>
                             </div>
                         </div>
