@@ -30,7 +30,16 @@ export async function getCategories(): Promise<Category[]> {
             const data = d.data();
             const imageURL = LOCAL_CATEGORY_IMAGES[d.id] ||
                 (typeof data.imageURL === 'string' && data.imageURL.startsWith('http') ? data.imageURL : '');
-            return { id: d.id, ...data, imageURL } as Category;
+            // Explicitly pick only serializable fields — avoids passing Firestore
+            // Timestamp objects (e.g. createdAt) to Client Components, which Next.js
+            // cannot serialize across the Server/Client boundary.
+            const category: Category = {
+                id: d.id,
+                name: typeof data.name === 'string' ? data.name : '',
+                imageURL,
+                ...(typeof data.productCount === 'number' ? { productCount: data.productCount } : {}),
+            };
+            return category;
         });
         return results.length > 0 ? results : [];
     } catch (err) {
