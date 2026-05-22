@@ -198,9 +198,9 @@ export default function AuthModal() {
                 {/* Branding */}
                 <div className="pt-8 pb-5 px-8 text-center border-b border-gray-100">
                     <div className="w-14 h-14 rounded-2xl overflow-hidden mx-auto mb-3 shadow-md ring-2 ring-gray-100">
-                        <Image src="/favicon.png" alt="H2canteen" width={56} height={56} className="w-full h-full object-cover" />
+                        <Image src="/favicon.png" alt="aromas" width={56} height={56} className="w-full h-full object-cover" />
                     </div>
-                    <h2 className="text-lg font-bold text-gray-900">H2 Canteen</h2>
+                    <h2 className="text-lg font-bold text-gray-900">aromas</h2>
                 </div>
 
                 <div className="px-8 py-6 space-y-4">

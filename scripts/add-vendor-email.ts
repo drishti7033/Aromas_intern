@@ -53,7 +53,7 @@ async function addVendorEmail(email: string) {
 
         if (e.code === 5) {
             console.error('\n>>> Firestore database has not been created yet.');
-            console.error('>>> Go to: https://console.firebase.google.com/project/H2-Canteen-official/firestore');
+            console.error('>>> Go to: https://console.firebase.google.com/project/aromas-official/firestore');
             console.error('>>> Click "Create database", then re-run this script.');
         }
     }
@@ -61,7 +61,7 @@ async function addVendorEmail(email: string) {
 
 // Add all vendor emails here
 const vendorEmails = [
-    'a62966325@gmail.com',
+    'aromasdhaba@gmail.com',
     'dararahull17@gmail.com',
     'vendor3@gmail.com',
      'vendor3@gmail.com',

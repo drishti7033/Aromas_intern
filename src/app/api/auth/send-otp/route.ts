@@ -32,23 +32,23 @@ export async function POST(request: NextRequest) {
 
         // Send email first — only store OTP if email succeeds
         const { error } = await resend.emails.send({
-            from: 'H2canteen <noreply@h2canteen.in>',
+            from: 'aromas <noreply@aromas.in>',
             to: [normalizedEmail],
-            subject: `${otp} is your H2canteen login code`,
+            subject: `${otp} is your aromas login code`,
             html: `
                 <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; max-width: 480px; margin: 0 auto; padding: 40px 24px; background: #fff;">
                     <div style="text-align: center; margin-bottom: 32px;">
                         <div style="display: inline-flex; align-items: center; justify-content: center; width: 56px; height: 56px; background: #fef2f2; border-radius: 16px; margin-bottom: 16px;">
                             <span style="font-size: 28px;">🍽️</span>
                         </div>
-                        <h1 style="margin: 0; font-size: 22px; font-weight: 800; color: #0f172a;">H2 Canteen</h1>
+                        <h1 style="margin: 0; font-size: 22px; font-weight: 800; color: #0f172a;">aromas</h1>
                     </div>
 
                     <h2 style="text-align: center; font-size: 18px; font-weight: 700; color: #0f172a; margin: 0 0 8px;">Your login code</h2>
                     <p style="text-align: center; font-size: 14px; color: #64748b; margin: 0 0 28px;">Use this code to sign in. It expires in 10 minutes.</p>
 
                     <div style="background: #f8fafc; border: 2px solid #e2e8f0; border-radius: 16px; padding: 28px; text-align: center; margin-bottom: 24px;">
-                        <span style="font-size: 44px; font-weight: 900; color: #0B6F3A; letter-spacing: 12px; font-family: 'Courier New', monospace;">${otp}</span>
+                        <span style="font-size: 44px; font-weight: 900; color: #E8453C; letter-spacing: 12px; font-family: 'Courier New', monospace;">${otp}</span>
                     </div>
 
                     <p style="text-align: center; font-size: 13px; color: #94a3b8; margin: 0;">If you didn't request this, you can safely ignore this email.</p>

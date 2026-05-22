@@ -100,7 +100,7 @@ function getDescription(name: string, category: string) {
     const lower = name.toLowerCase();
 
     if (lower.includes('biryani')) {
-        return `${name} cooked with aromatic rice, rich spices, and authentic H2canteen flavours.`;
+        return `${name} cooked with aromatic rice, rich spices, and authentic aromas flavours.`;
     }
 
     if (lower.includes('noodle')) {
@@ -127,7 +127,7 @@ function getDescription(name: string, category: string) {
         return `${name} grilled fresh with delicious stuffing and signature sauces.`;
     }
 
-    return `${name} freshly prepared at H2canteen.`;
+    return `${name} freshly prepared at aromas.`;
 }
 
 function getIngredients(name: string) {

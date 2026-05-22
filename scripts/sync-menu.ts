@@ -3,7 +3,7 @@
  *
  * Syncs every Firestore product with the authoritative menu data from both PDFs:
  *   - aroma_menu_IIMM.xlsx  → POS price, serialNumber, code
- *   - Online Prices_IIT Bombay.xlsx → onlinePrice (base + packaging, before GST)
+ *   - Online Prices_IIM Mumbai.xlsx → onlinePrice (base + packaging, before GST)
  *
  * Run:  npx tsx scripts/sync-menu.ts
  */
@@ -156,7 +156,7 @@ const POS_MENU: PosEntry[] = [
     { serialNumber: 112, name: 'Chicken Schezwan Noodle', price: 60 },
 ];
 
-// ─── Online Prices — exact values from "Online ItemPrice IIT Bombay.pdf" ────────
+// ─── Online Prices — exact values from "Online ItemPrice IIM Mumbai.pdf" ────────
 // Tea, Coffee, Poha, Idali, Dosa, Samosa, Breakfast, Lunch, Dinner are POS-only
 const ONLINE_PRICE: Record<string, number> = {
     'Veg Sandwich':             47,

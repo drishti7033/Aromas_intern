@@ -77,8 +77,8 @@ function formatReceiptText(order, token) {
   const { time, date, isPOS, subtotal, platformFee, totalItems, paymentLabel, typeLabel } = parseOrder(order, token);
 
   let out = '';
-  out += center('H2canteen') + '\n';
-  out += center('IIT Bombay Campus, Powai') + '\n';
+  out += center('aromas') + '\n';
+  out += center('IIM Mumbai Campus, Powai') + '\n';
   out += center('Mumbai, Maharashtra 400087') + '\n';
   out += divider('-') + '\n';
   out += `Date : ${date}   Bill No. : ${token}   (${time})\n`;
@@ -128,9 +128,9 @@ function formatReceiptRaw(order, token) {
     // ── Header ──
     CMD.CENTER,
     CMD.BOLD_ON,
-    'H2canteen' + NL,
+    'aromas' + NL,
     CMD.BOLD_OFF,
-    'IIT Bombay Campus, Powai' + NL,
+    'IIM Mumbai Campus, Powai' + NL,
     'Mumbai, Maharashtra 400087' + NL,
     divider('-') + NL,
     // ── Meta ──
@@ -200,8 +200,8 @@ function formatReportText(reportData) {
   const { title, date, range, summary, items } = reportData;
   const NL = '\n';
   let out = NL;
-  out += center('H2canteen') + NL;
-  out += center('IIT Bombay Campus, Powai') + NL;
+  out += center('aromas') + NL;
+  out += center('IIM Mumbai Campus, Powai') + NL;
   out += divider('=') + NL;
   out += center(title || 'ANALYTICS REPORT') + NL;
   out += center(date || new Date().toLocaleDateString('en-IN')) + NL;
@@ -236,9 +236,9 @@ function formatReportRaw(reportData) {
     CMD.INIT,
     CMD.CENTER,
     CMD.BOLD_ON,
-    'H2canteen' + NL,
+    'aromas' + NL,
     CMD.BOLD_OFF,
-    'IIT Bombay Campus, Powai' + NL,
+    'IIM Mumbai Campus, Powai' + NL,
     divider('=') + NL,
     CMD.BOLD_ON,
     (title || 'ANALYTICS REPORT') + NL,

@@ -24,13 +24,13 @@ export default function Footer() {
                         >
                             <UtensilsCrossed size={22} strokeWidth={2.2} />
                             <span className="text-xl font-semibold tracking-tight">
-                                H2-Canteen 
+                                aromas 
                             </span>
                         </Link>
 
                         <p className="text-sm leading-7 text-zinc-500 max-w-sm">
                             Fresh, hygienic and comforting meals delivered across
-                            the IIT Bombay campus.
+                            the IIM Mumbai campus.
                         </p>
 
                         
@@ -135,11 +135,11 @@ export default function Footer() {
                                 />
 
                                 <span>
-                                    +91 9702041318                                </span>
+                                    +91 9146919865                                </span>
                             </a>
 
                             <a
-                                href="mailto:a62966325@gmail.com"
+                                href="mailto:aromasdhaba@gmail.com"
                                 className="flex items-start gap-3 hover:text-zinc-900 transition-colors"
                             >
                                 <Mail
@@ -148,7 +148,7 @@ export default function Footer() {
                                 />
 
                                 <span>
-                                    a62966325@gmail.com
+                                    aromasdhaba@gmail.com
                                 </span>
                             </a>
 
@@ -159,7 +159,7 @@ export default function Footer() {
                                 />
 
                                 <span className="leading-6">
-                                    IIT Bombay Campus,
+                                    IIM Mumbai Campus,
                                     <br />
                                     Powai, Mumbai 400087
                                 </span>
@@ -173,7 +173,7 @@ export default function Footer() {
                 <div className="mt-16 pt-6 border-t border-zinc-200 flex items-center justify-center">
 
     <p className="text-xs text-zinc-400 text-center">
-        © {currentYear} H2-Canteen . All rights reserved.
+        © {currentYear} aromas . All rights reserved.
     </p>
 
 </div>

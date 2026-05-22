@@ -1,21 +1,21 @@
 @import "tailwindcss" source("../..");
 
-/* ─── Brand green — overrides Tailwind's red palette via CSS cascade ── */
+/* ─── Brand red — overrides Tailwind's red palette via CSS cascade ── */
 :root {
-  --color-red-50:  #f0fdf5;
-  --color-red-100: #dcfce8;
-  --color-red-200: #bbf7d1;
-  --color-red-300: #86efad;
-  --color-red-400: #34d27b;
-  --color-red-500: #0B6F3A;
-  --color-red-600: #095C30;
-  --color-red-700: #074826;
-  --color-red-800: #05341B;
-  --color-red-900: #032110;
-  --color-red-950: #010E07;
+  --color-red-50:  #fff5f5;
+  --color-red-100: #ffe3e3;
+  --color-red-200: #ffc9c9;
+  --color-red-300: #ffa8a8;
+  --color-red-400: #f46e6e;
+  --color-red-500: #E8453C;
+  --color-red-600: #C93830;
+  --color-red-700: #A02B24;
+  --color-red-800: #801F19;
+  --color-red-900: #611610;
+  --color-red-950: #3D0B08;
 
-  --red-brand: #0B6F3A;
-  --red-dark:  #095C30;
+  --red-brand: #E8453C;
+  --red-dark:  #C93830;
   --accent: #6366F1;
   --accent-light: #EEF2FF;
   --accent-dark: #4338CA;

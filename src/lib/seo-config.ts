@@ -1,8 +1,8 @@
 export const SEO_CONFIG = {
-  defaultTitle: "H2canteen, IIT Bombay - Online Store",
+  defaultTitle: "aromas, IIM Mumbai - Online Store",
   defaultDescription: "Bestsellers · Maggi · Sandwich · Cold Drinks · Chaat · Shawarma · Biryani · Chinese Rice · Noodles · Paratha",
   siteUrl: "https://aroma.in",
-  campus: "IIT Bombay",
+  campus: "IIM Mumbai",
   campusLocation: "Powai, Mumbai",
   phone: "+919892820940",
   categories: [
@@ -18,28 +18,28 @@ export const SEO_CONFIG = {
     "Paratha"
   ],
   keywords: [
-    "H2canteen IIT Bombay",
-    "IIT Bombay food delivery",
-    "late night food IIT Bombay",
-    "H2canteen online store",
+    "Aromas IIM Mumbai",
+    "IIM Mumbai food delivery",
+    "late night food IIM Mumbai",
+    "aromas online store",
     "campus food delivery Mumbai",
-    "Best food IIT Bombay",
-    " food IIT Bombay"
+    "Best food IIM Mumbai",
+    " food IIM Mumbai"
   ]
 };
 
 export const getRestaurantSchema = () => ({
   "@context": "https://schema.org",
   "@type": "Restaurant",
-  "name": "H2canteen",
-  "alternateName": "H2canteen IIT Bombay",
+  "name": "aromas",
+  "alternateName": "Aromas IIM Mumbai",
   "image": `${SEO_CONFIG.siteUrl}/logo.png`,
   "@id": SEO_CONFIG.siteUrl,
   "url": SEO_CONFIG.siteUrl,
   "telephone": SEO_CONFIG.phone,
   "address": {
     "@type": "PostalAddress",
-    "streetAddress": "IIT Bombay campus, Powai",
+    "streetAddress": "IIM Mumbai campus, Powai",
     "addressLocality": "Mumbai",
     "postalCode": "400087",
     "addressRegion": "Maharashtra",
@@ -70,11 +70,11 @@ export const getRestaurantSchema = () => ({
   "acceptsReservations": "false",
   "hasMenu": {
     "@type": "Menu",
-    "name": "H2canteen Menu",
+    "name": "aromas Menu",
     "hasMenuSection": SEO_CONFIG.categories.map(category => ({
       "@type": "MenuSection",
       "name": category,
-      "description": `Delicious ${category} options from H2canteen`
+      "description": `Delicious ${category} options from aromas`
     }))
   }
 });

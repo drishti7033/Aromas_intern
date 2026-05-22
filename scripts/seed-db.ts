@@ -20,274 +20,202 @@ const app = getApps().length
 const db = getFirestore(app);
 
 // ==========================================
-// DATA DEFINITIONS - H2 CANTEEN
+// DATA DEFINITIONS - aromas
+// ==========================================
+// ==========================================
+// UPDATED CATEGORIES
 // ==========================================
 
 const CATEGORIES = [
-  {
-    id: 'soft-drinks',
-    name: 'Soft Drinks',
-    imageURL: 'https://images.unsplash.com/photo-1554866585-c4db3bfbc1e4?w=500&h=500&fit=crop',
-    productCount: 24
-  },
-  {
-    id: 'chocolate',
-    name: 'Chocolate',
-    imageURL: 'https://images.unsplash.com/photo-1599599810694-b5ac4dd33feq?w=500&h=500&fit=crop',
-    productCount: 2
-  },
-  {
-    id: 'chutney',
-    name: 'Chutney',
-    imageURL: 'https://images.unsplash.com/photo-1607623814075-e51df1bdc82f?w=500&h=500&fit=crop',
-    productCount: 2
-  },
-  {
-    id: 'chaat',
-    name: 'Chaat',
-    imageURL: 'https://images.unsplash.com/photo-1599599810694-b5ac4dd33feq?w=500&h=500&fit=crop',
-    productCount: 2
-  },
-  {
-    id: 'veg-and-paneer',
-    name: 'Veg And Paneer',
-    imageURL: 'https://images.unsplash.com/photo-1585937421612-70a008356fbe?w=500&h=500&fit=crop',
-    productCount: 7
-  },
-  {
-    id: 'dry-bhaji',
-    name: 'Dry Bhaji',
-    imageURL: 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=500&h=500&fit=crop',
-    productCount: 5
-  },
-  {
-    id: 'rice-and-noodles',
-    name: 'Rice and Noodles',
-    imageURL: 'https://images.unsplash.com/photo-1609501676725-7186f017a4b1?w=500&h=500&fit=crop',
-    productCount: 28
-  },
-  {
-    id: 'sandwich',
-    name: 'Sandwich',
-    imageURL: 'https://images.unsplash.com/photo-1528735602780-2552fd46c7af?w=500&h=500&fit=crop',
-    productCount: 5
-  },
-  {
-    id: 'rice-and-biryani',
-    name: 'Rice And Biryani',
-    imageURL: 'https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?w=500&h=500&fit=crop',
-    productCount: 14
-  },
-  {
-    id: 'dry-chicken-and-paneer',
-    name: 'Dry Chicken And Paneer',
-    imageURL: 'https://images.unsplash.com/photo-1599103442097-8d3d72e06e65?w=500&h=500&fit=crop',
-    productCount: 20
-  },
-  {
-    id: 'non-veg',
-    name: 'Non Veg',
-    imageURL: 'https://images.unsplash.com/photo-1598103442097-8d3d72e06e65?w=500&h=500&fit=crop',
-    productCount: 6
-  },
-  {
-    id: 'egg-items',
-    name: 'Egg Items',
-    imageURL: 'https://images.unsplash.com/photo-1585238341710-4913b86b343d?w=500&h=500&fit=crop',
-    productCount: 5
-  },
-  {
-    id: 'paratha',
-    name: 'Paratha',
-    imageURL: 'https://images.unsplash.com/photo-1565557623262-b51c2513a641?w=500&h=500&fit=crop',
-    productCount: 12
-  },
-  {
-    id: 'franky',
-    name: 'Franky',
-    imageURL: 'https://images.unsplash.com/photo-1585238341710-4913b86b343d?w=500&h=500&fit=crop',
-    productCount: 17
-  }
+    {
+        id: 'sandwich',
+        name: 'Sandwich',
+        imageURL: 'https://images.unsplash.com/photo-1528735602780-2552fd46c7af?w=400',
+        productCount: 6
+    },
+    {
+        id: 'chaat',
+        name: 'Chaat',
+        imageURL: 'https://images.unsplash.com/photo-1601050690597-df0568f70950?w=400',
+        productCount: 2
+    },
+    {
+        id: 'shawrma',
+        name: 'Shawrma',
+        imageURL: 'https://images.unsplash.com/photo-1529006557810-274b9b2fc783?w=400',
+        productCount: 4
+    },
+    {
+        id: 'non-veg-gravy',
+        name: 'Non Veg Gravy',
+        imageURL: 'https://images.unsplash.com/photo-1603894584373-5ac82b2ae398?w=400',
+        productCount: 11
+    },
+    {
+        id: 'veg-gravy',
+        name: 'Veg Gravy',
+        imageURL: 'https://images.unsplash.com/photo-1546833999-b9f581a1996d?w=400',
+        productCount: 29
+    },
+    {
+        id: 'biryani',
+        name: 'Biryani',
+        imageURL: 'https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?w=400',
+        productCount: 4
+    },
+    {
+        id: 'chinese-rice',
+        name: 'Chinese Rice',
+        imageURL: 'https://images.unsplash.com/photo-1512058564366-18510be2db19?w=400',
+        productCount: 20
+    },
+    {
+        id: 'noodles',
+        name: 'Noodles',
+        imageURL: 'https://images.unsplash.com/photo-1612929633738-8fe44f7ec841?w=400',
+        productCount: 7
+    },
+    {
+        id: 'paratha-roti',
+        name: 'Paratha / Roti',
+        imageURL: 'https://images.unsplash.com/photo-1589302168068-964664d93dc0?w=400',
+        productCount: 8
+    },
+    {
+        id: 'franky',
+        name: 'Franky',
+        imageURL: 'https://images.unsplash.com/photo-1601050690117-94f5f6fae8ec?w=400',
+        productCount: 12
+    }
 ];
 
+// ==========================================
+// UPDATED PRODUCTS
+// ==========================================
+
 const PRODUCTS = [
-  // Soft Drinks (24 items)
-  { categoryId: 'soft-drinks', name: 'LASSI 🧋', price: 27 },
-  { categoryId: 'soft-drinks', name: 'MAAZA', price: 37 },
-  { categoryId: 'soft-drinks', name: 'BUTTERSCOTCH MilkShake', price: 40 },
-  { categoryId: 'soft-drinks', name: 'MIRINDA', price: 40 },
-  { categoryId: 'soft-drinks', name: 'PEPSI', price: 40 },
-  { categoryId: 'soft-drinks', name: 'Chocolate Milkshake', price: 40 },
-  { categoryId: 'soft-drinks', name: '7 UP', price: 40 },
-  { categoryId: 'soft-drinks', name: 'Storia Banana Shake', price: 40 },
-  { categoryId: 'soft-drinks', name: 'MOUNTAIN DEW', price: 40 },
-  { categoryId: 'soft-drinks', name: 'Chocolate shake', price: 42 },
-  { categoryId: 'soft-drinks', name: 'THUMPS UP CAN', price: 42 },
-  { categoryId: 'soft-drinks', name: 'COCA COLA', price: 42 },
-  { categoryId: 'soft-drinks', name: 'FANTA', price: 42 },
-  { categoryId: 'soft-drinks', name: 'SPRITE', price: 42 },
-  { categoryId: 'soft-drinks', name: 'THUMPSUP', price: 42 },
-  { categoryId: 'soft-drinks', name: 'SPRITE CAN', price: 42 },
-  { categoryId: 'soft-drinks', name: 'Storia Kesar Shake', price: 42 },
-  { categoryId: 'soft-drinks', name: 'COCA-COLA CAN', price: 42 },
-  { categoryId: 'soft-drinks', name: 'Vanila shake', price: 44 },
-  { categoryId: 'soft-drinks', name: 'LIMCA', price: 45 },
-  { categoryId: 'soft-drinks', name: 'NesCafe CHILLED LATTE', price: 45 },
-  { categoryId: 'soft-drinks', name: 'PREDATOR ENERGY', price: 65 },
-  { categoryId: 'soft-drinks', name: 'MIRINDA 2.25 L', price: 100 },
-  { categoryId: 'soft-drinks', name: 'SPRITE 2.25 L', price: 100 },
 
-  // Chocolate (2 items)
-  { categoryId: 'chocolate', name: 'MULTIGRAIN ENERY BAR NUTS & SEEDS', price: 45 },
-  { categoryId: 'chocolate', name: 'MULTIGRAIN ENERY BAR VANILLA ALMD', price: 45 },
+    // Sandwich
+    { categoryId: 'sandwich', name: 'Veg Sandwich', price: 47 },
+    { categoryId: 'sandwich', name: 'Veg Cheese Sandwich', price: 58 },
+    { categoryId: 'sandwich', name: 'Paneer Sandwich', price: 58 },
+    { categoryId: 'sandwich', name: 'Paneer Cheese Sandwich', price: 69 },
+    { categoryId: 'sandwich', name: 'Chicken Sandwich', price: 58 },
+    { categoryId: 'sandwich', name: 'Chicken Cheese Sandwich', price: 69 },
 
-  // Chutney (2 items)
-  { categoryId: 'chutney', name: 'EXTRA SCHEZWAN', price: 10 },
-  { categoryId: 'chutney', name: 'Raita', price: 12 },
+    // Chaat
+    { categoryId: 'chaat', name: 'Lays Chat', price: 37 },
+    { categoryId: 'chaat', name: 'Kurkure Chat', price: 37 },
 
-  // Chaat (2 items)
-  { categoryId: 'chaat', name: 'Lays Chat', price: 35 },
-  { categoryId: 'chaat', name: 'Kurkure Chat', price: 35 },
+    // Shawrma
+    { categoryId: 'shawrma', name: 'Paneer Shawarma', price: 58 },
+    { categoryId: 'shawrma', name: 'Chicken Shawarma', price: 58 },
+    { categoryId: 'shawrma', name: 'Brown Bread Shawarma', price: 63 },
+    { categoryId: 'shawrma', name: 'Open Shawrama', price: 121 },
 
-  // Veg And Paneer (8 items)
-  { categoryId: 'veg-and-paneer', name: 'Kaju Panner Masal', price: 70 },
-  { categoryId: 'veg-and-paneer', name: 'Kaju Kari Masala', price: 70 },
-  { categoryId: 'veg-and-paneer', name: 'Potato Kung Pao Dry', price: 60 },
-  { categoryId: 'veg-and-paneer', name: 'Potato Hot Garlic Dry', price: 60 },
-  { categoryId: 'veg-and-paneer', name: 'Paneer Kung Pao Dry', price: 65 },
-  { categoryId: 'veg-and-paneer', name: 'Btr Garlic Paneer Dry', price: 65 },
-  { categoryId: 'veg-and-paneer', name: 'Paneer Tikka Masala', price: 62 },
-  { categoryId: 'veg-and-paneer', name: 'Sev Bhaji', price: 53 },
+    // Non Veg Gravy
+    { categoryId: 'non-veg-gravy', name: 'Chicken Manchurian', price: 84 },
+    { categoryId: 'non-veg-gravy', name: 'Butter Chicken', price: 109 },
+    { categoryId: 'non-veg-gravy', name: 'Chicken Kolhapuri', price: 101 },
+    { categoryId: 'non-veg-gravy', name: 'Chicken Masala', price: 70 },
+    { categoryId: 'non-veg-gravy', name: 'Chicken Handi', price: 75 },
+    { categoryId: 'non-veg-gravy', name: 'Chicken Tikka Masala', price: 70 },
+    { categoryId: 'non-veg-gravy', name: 'Chicken Sukha', price: 75 },
+    { categoryId: 'non-veg-gravy', name: 'Chicken Kadai', price: 75 },
+    { categoryId: 'non-veg-gravy', name: 'Chicken Chilly', price: 75 },
+    { categoryId: 'non-veg-gravy', name: 'Chicken 65', price: 75 },
+    { categoryId: 'non-veg-gravy', name: 'Chicken Crispy', price: 100 },
 
-  // Dry Bhaji (5 items)
-  { categoryId: 'dry-bhaji', name: 'Aloo Bhendi', price: 45 },
-  { categoryId: 'dry-bhaji', name: 'Mix Veg sabji', price: 49 },
-  { categoryId: 'dry-bhaji', name: 'Bhendi Fry', price: 45 },
-  { categoryId: 'dry-bhaji', name: 'Aloo Jeera', price: 46 },
-  { categoryId: 'dry-bhaji', name: 'Aloo Gobi', price: 50 },
+    // Veg Gravy
+    { categoryId: 'veg-gravy', name: 'Egg Bhurji', price: 44 },
+    { categoryId: 'veg-gravy', name: 'Egg Curry', price: 53 },
+    { categoryId: 'veg-gravy', name: 'Aloo Jeera', price: 47 },
+    { categoryId: 'veg-gravy', name: 'Aloo Bhindi', price: 53 },
+    { categoryId: 'veg-gravy', name: 'Bhindi Masala', price: 53 },
+    { categoryId: 'veg-gravy', name: 'Bhindi Fry', price: 47 },
+    { categoryId: 'veg-gravy', name: 'Sev Tamatar', price: 53 },
+    { categoryId: 'veg-gravy', name: 'Sev Masala', price: 53 },
+    { categoryId: 'veg-gravy', name: 'Dal Khichdi', price: 58 },
+    { categoryId: 'veg-gravy', name: 'Paneer Kolhapuri', price: 75 },
+    { categoryId: 'veg-gravy', name: 'Paneer Butter Masala', price: 75 },
+    { categoryId: 'veg-gravy', name: 'Dal Khichdi Tadka', price: 58 },
+    { categoryId: 'veg-gravy', name: 'Paneer Mutter', price: 66 },
+    { categoryId: 'veg-gravy', name: 'Paneer Kadai', price: 66 },
+    { categoryId: 'veg-gravy', name: 'Aloo Gobi', price: 47 },
+    { categoryId: 'veg-gravy', name: 'Aloo Mutter', price: 47 },
+    { categoryId: 'veg-gravy', name: 'Veg Kolhapuri', price: 47 },
+    { categoryId: 'veg-gravy', name: 'Veg Kadai', price: 47 },
+    { categoryId: 'veg-gravy', name: 'Dal Fry', price: 42 },
+    { categoryId: 'veg-gravy', name: 'Dal Tadka', price: 53 },
+    { categoryId: 'veg-gravy', name: 'Paneer Tikka Masala', price: 84 },
+    { categoryId: 'veg-gravy', name: 'Paneer Chilly', price: 79 },
+    { categoryId: 'veg-gravy', name: 'Veg Manchurian Dry', price: 66 },
+    { categoryId: 'veg-gravy', name: 'Omelette', price: 26 },
+    { categoryId: 'veg-gravy', name: 'Half Fry', price: 32 },
+    { categoryId: 'veg-gravy', name: 'Full Fry', price: 32 },
+    { categoryId: 'veg-gravy', name: 'Paneer Bhurji', price: 84 },
 
-  // Rice and Noodles (28 items)
-  { categoryId: 'rice-and-noodles', name: 'Vej. fried rice', price: 46 },
-  { categoryId: 'rice-and-noodles', name: 'Veg Hakka Noodle', price: 46 },
-  { categoryId: 'rice-and-noodles', name: 'Dal Khichadi', price: 47 },
-  { categoryId: 'rice-and-noodles', name: 'Veg Schezwan Rice', price: 51 },
-  { categoryId: 'rice-and-noodles', name: 'Paneer Hakka Noodle', price: 51 },
-  { categoryId: 'rice-and-noodles', name: 'Egg Hakka Noodle', price: 51 },
-  { categoryId: 'rice-and-noodles', name: 'Veg Schezwan Noodle', price: 51 },
-  { categoryId: 'rice-and-noodles', name: 'Egg Fried Rice', price: 51 },
-  { categoryId: 'rice-and-noodles', name: 'Dal Khichadi Tadka', price: 52 },
-  { categoryId: 'rice-and-noodles', name: 'Egg Schezwan Rice', price: 56 },
-  { categoryId: 'rice-and-noodles', name: 'Paneer Schezwan Fried Rice', price: 56 },
-  { categoryId: 'rice-and-noodles', name: 'Paneer Fried Rice', price: 56 },
-  { categoryId: 'rice-and-noodles', name: 'Chicken Noodle', price: 56 },
-  { categoryId: 'rice-and-noodles', name: 'Egg Schezwan Noodle', price: 56 },
-  { categoryId: 'rice-and-noodles', name: 'Paneer Schezwan Hakka Noodle', price: 56 },
-  { categoryId: 'rice-and-noodles', name: 'Chicken Fried Rice', price: 56 },
-  { categoryId: 'rice-and-noodles', name: 'Chicken Schezwan Fried Rice', price: 57 },
-  { categoryId: 'rice-and-noodles', name: 'Veg Combination', price: 58 },
-  { categoryId: 'rice-and-noodles', name: 'Chicken Schezwan Noodle', price: 61 },
-  { categoryId: 'rice-and-noodles', name: 'chi Bhurji rice', price: 62 },
-  { categoryId: 'rice-and-noodles', name: 'Egg Manchurian Rice', price: 66 },
-  { categoryId: 'rice-and-noodles', name: 'Veg Manchurian Rice', price: 66 },
-  { categoryId: 'rice-and-noodles', name: 'Veg Triple Rice', price: 69 },
-  { categoryId: 'rice-and-noodles', name: 'Egg Triple Rice', price: 69 },
-  { categoryId: 'rice-and-noodles', name: 'Paneer Manchurian Rice', price: 76 },
-  { categoryId: 'rice-and-noodles', name: 'Chicken Manchurian Rice', price: 76 },
-  { categoryId: 'rice-and-noodles', name: 'Paneer Triple Rice', price: 79 },
-  { categoryId: 'rice-and-noodles', name: 'Chicken Triple Rice', price: 81 },
+    // Biryani
+    { categoryId: 'biryani', name: 'Veg Biryani', price: 68 },
+    { categoryId: 'biryani', name: 'Paneer Biryani', price: 84 },
+    { categoryId: 'biryani', name: 'Egg Biryani', price: 74 },
+    { categoryId: 'biryani', name: 'Chicken Biryani', price: 92 },
 
-  // Sandwich (5 items)
-  { categoryId: 'sandwich', name: 'Cheese Tost', price: 40 },
-  { categoryId: 'sandwich', name: 'Veg Cheese Sandwich', price: 59 },
-  { categoryId: 'sandwich', name: 'Egg Cheese Sandwich', price: 65 },
-  { categoryId: 'sandwich', name: 'Chicken Cheese Sandwich', price: 71 },
-  { categoryId: 'sandwich', name: 'Paneer Cheese Sandwich', price: 71 },
+    // Chinese Rice
+    { categoryId: 'chinese-rice', name: 'Jeera Rice', price: 49 },
+    { categoryId: 'chinese-rice', name: 'Plain Rice', price: 38 },
+    { categoryId: 'chinese-rice', name: 'Paneer Pulav', price: 61 },
+    { categoryId: 'chinese-rice', name: 'Veg Pulav', price: 58 },
+    { categoryId: 'chinese-rice', name: 'Bhindi Rice', price: 51 },
+    { categoryId: 'chinese-rice', name: 'Chicken Bhurji Rice', price: 63 },
+    { categoryId: 'chinese-rice', name: 'Egg Bhurji Rice', price: 58 },
+    { categoryId: 'chinese-rice', name: 'Veg Manchurian Rice', price: 86 },
+    { categoryId: 'chinese-rice', name: 'Egg Schezwan Rice', price: 61 },
+    { categoryId: 'chinese-rice', name: 'Egg Fried Rice', price: 58 },
+    { categoryId: 'chinese-rice', name: 'Veg Triple Rice', price: 80 },
+    { categoryId: 'chinese-rice', name: 'Veg Schezwan Rice', price: 66 },
+    { categoryId: 'chinese-rice', name: 'Veg Fried Rice', price: 58 },
+    { categoryId: 'chinese-rice', name: 'Paneer Manchurian Rice', price: 86 },
+    { categoryId: 'chinese-rice', name: 'Paneer Triple Rice', price: 86 },
+    { categoryId: 'chinese-rice', name: 'Paneer Schezwan Rice', price: 66 },
+    { categoryId: 'chinese-rice', name: 'Paneer Fried Rice', price: 63 },
+    { categoryId: 'chinese-rice', name: 'Chicken Triple Rice', price: 91 },
+    { categoryId: 'chinese-rice', name: 'Chicken Manchurian Rice', price: 91 },
+    { categoryId: 'chinese-rice', name: 'Chicken Schezwan Rice', price: 74 },
+    { categoryId: 'chinese-rice', name: 'Chicken Fried Rice', price: 68 },
 
-  // Rice And Biryani (14 items)
-  { categoryId: 'rice-and-biryani', name: 'Plain Rice', price: 29 },
-  { categoryId: 'rice-and-biryani', name: 'Jeera Rice', price: 40 },
-  { categoryId: 'rice-and-biryani', name: 'Masala Rice', price: 49 },
-  { categoryId: 'rice-and-biryani', name: 'Bhendi Rice', price: 51 },
-  { categoryId: 'rice-and-biryani', name: 'Egg Bhurji Rice', price: 54 },
-  { categoryId: 'rice-and-biryani', name: 'Egg Pulav', price: 54 },
-  { categoryId: 'rice-and-biryani', name: 'Veg Pulav', price: 55 },
-  { categoryId: 'rice-and-biryani', name: 'Boiled Egg Bhurji Rice', price: 58 },
-  { categoryId: 'rice-and-biryani', name: 'Chicken Pulav', price: 60 },
-  { categoryId: 'rice-and-biryani', name: 'Paneer Pulav', price: 65 },
-  { categoryId: 'rice-and-biryani', name: 'Veg Biryani + Raita', price: 65 },
-  { categoryId: 'rice-and-biryani', name: 'Egg Biryani + Raita', price: 69 },
-  { categoryId: 'rice-and-biryani', name: 'Chicken Biryani + Raita', price: 71 },
-  { categoryId: 'rice-and-biryani', name: 'Paneer Biryani + Raita', price: 76 },
+    // Noodles
+    { categoryId: 'noodles', name: 'Paneer Schezwan Noodles', price: 68 },
+    { categoryId: 'noodles', name: 'Paneer Hakka Noodles', price: 61 },
+    { categoryId: 'noodles', name: 'Egg Sezwan Noodles', price: 61 },
+    { categoryId: 'noodles', name: 'Chicken Noodles', price: 60 },
+    { categoryId: 'noodles', name: 'Veg Noodles', price: 53 },
+    { categoryId: 'noodles', name: 'Veg Sezwan Noodles', price: 58 },
+    { categoryId: 'noodles', name: 'Chicken Schezwan Noodle', price: 68 },
 
-  // Dry Chicken And Paneer (20 items)
-  { categoryId: 'dry-chicken-and-paneer', name: 'Veg 65 Dry', price: 50 },
-  { categoryId: 'dry-chicken-and-paneer', name: 'Veg Manchurian Dry', price: 50 },
-  { categoryId: 'dry-chicken-and-paneer', name: 'Paneer Manchurian Dry', price: 55 },
-  { categoryId: 'dry-chicken-and-paneer', name: 'Panner Kolapuri', price: 57 },
-  { categoryId: 'dry-chicken-and-paneer', name: 'Chicken Schezwan Dry', price: 57 },
-  { categoryId: 'dry-chicken-and-paneer', name: 'Chicken Manchurian Dry', price: 57 },
-  { categoryId: 'dry-chicken-and-paneer', name: 'Chicken Chilly Dry', price: 58 },
-  { categoryId: 'dry-chicken-and-paneer', name: 'Chicken Garlic', price: 63 },
-  { categoryId: 'dry-chicken-and-paneer', name: 'Paneer Kung Pao Dry', price: 65 },
-  { categoryId: 'dry-chicken-and-paneer', name: 'Chicken Hot Garlic Dry', price: 65 },
-  { categoryId: 'dry-chicken-and-paneer', name: 'Btr Garlic Chicken Dry', price: 65 },
-  { categoryId: 'dry-chicken-and-paneer', name: 'Chicken Kung Pao Dry', price: 65 },
-  { categoryId: 'dry-chicken-and-paneer', name: 'Paneer Hot Garlic Dry', price: 65 },
-  { categoryId: 'dry-chicken-and-paneer', name: 'Chicken 65 Dry', price: 65 },
-  { categoryId: 'dry-chicken-and-paneer', name: 'Mushroom Garlic Dry', price: 68 },
-  { categoryId: 'dry-chicken-and-paneer', name: 'Mushroom Hot Garlic Dry', price: 68 },
-  { categoryId: 'dry-chicken-and-paneer', name: 'Mushroom Kung Pao Dry', price: 68 },
-  { categoryId: 'dry-chicken-and-paneer', name: 'Mushroom Chilli Dry', price: 68 },
-  { categoryId: 'dry-chicken-and-paneer', name: 'Paneer Crispy', price: 80 },
-  { categoryId: 'dry-chicken-and-paneer', name: 'Chicken Crispy', price: 88 },
+    // Paratha / Roti
+    { categoryId: 'paratha-roti', name: 'Aloo Paratha', price: 26 },
+    { categoryId: 'paratha-roti', name: 'Aloo Cheese Paratha', price: 37 },
+    { categoryId: 'paratha-roti', name: 'Onion Paratha', price: 26 },
+    { categoryId: 'paratha-roti', name: 'Onion Cheese Paratha', price: 37 },
+    { categoryId: 'paratha-roti', name: 'Paneer Paratha', price: 37 },
+    { categoryId: 'paratha-roti', name: 'Paneer Cheese Paratha', price: 47 },
+    { categoryId: 'paratha-roti', name: 'Plain Paratha', price: 11 },
+    { categoryId: 'paratha-roti', name: 'Butter Paratha', price: 14 },
 
-  // Non Veg (6 items)
-  { categoryId: 'non-veg', name: 'Chicken Kolhapuri', price: 76 },
-  { categoryId: 'non-veg', name: 'Butter Chicken', price: 63 },
-  { categoryId: 'non-veg', name: 'Chicken Sukkha', price: 65 },
-  { categoryId: 'non-veg', name: 'Chicken Kadai', price: 64 },
-  { categoryId: 'non-veg', name: 'Chicken Masala', price: 63 },
-  { categoryId: 'non-veg', name: 'Special Egg Masala', price: 49 },
-
-  // Egg Items (5 items)
-  { categoryId: 'egg-items', name: 'Double Full Fry', price: 26 },
-  { categoryId: 'egg-items', name: 'Double Half Fry', price: 28 },
-  { categoryId: 'egg-items', name: 'Double Omelet', price: 32 },
-  { categoryId: 'egg-items', name: 'Egg Bhurji( 2egg)', price: 36 },
-  { categoryId: 'egg-items', name: 'Boil Egg Bhurji', price: 45 },
-
-  // Paratha (12 items)
-  { categoryId: 'paratha', name: 'Plain paratha', price: 11 },
-  { categoryId: 'paratha', name: 'Roti', price: 11 },
-  { categoryId: 'paratha', name: 'Butter Plain Paratha', price: 12 },
-  { categoryId: 'paratha', name: 'Lacha paratha', price: 20 },
-  { categoryId: 'paratha', name: 'Aloo Paratha', price: 22 },
-  { categoryId: 'paratha', name: 'Onion Paratha', price: 22 },
-  { categoryId: 'paratha', name: 'Paneer Paratha', price: 29 },
-  { categoryId: 'paratha', name: 'Mix Veg Cheese Paratha', price: 32 },
-  { categoryId: 'paratha', name: 'Onion Cheese Paratha', price: 32 },
-  { categoryId: 'paratha', name: 'Aloo Cheese Paratha', price: 32 },
-  { categoryId: 'paratha', name: 'Paneer Cheese Paratha', price: 39 },
-  { categoryId: 'paratha', name: 'Guddu paratha', price: 57 },
-
-  // Franky (17 items)
-  { categoryId: 'franky', name: 'Veg Bhujiya Franky', price: 29 },
-  { categoryId: 'franky', name: 'Egg Schezwan Franky', price: 30 },
-  { categoryId: 'franky', name: 'Chicken Schezwan Franky', price: 32 },
-  { categoryId: 'franky', name: 'Veg Cheese Franky', price: 34 },
-  { categoryId: 'franky', name: 'Paneer Schezwan Franky', price: 35 },
-  { categoryId: 'franky', name: 'Veg Schezwan Cheese Franky', price: 36 },
-  { categoryId: 'franky', name: 'Egg Cheese Franky', price: 38 },
-  { categoryId: 'franky', name: 'Veg Thgada Franky', price: 40 },
-  { categoryId: 'franky', name: 'Paneer Cheese Franky', price: 41 },
-  { categoryId: 'franky', name: 'Chicken Cheese Franky', price: 41 },
-  { categoryId: 'franky', name: 'Egg Schezwan Cheese Franky', price: 43 },
-  { categoryId: 'franky', name: 'Paneer Schezwan Cheese Franky', price: 43 },
-  { categoryId: 'franky', name: 'Egg Thgada Franky', price: 44 },
-  { categoryId: 'franky', name: 'Chicken Schezwan Cheese Franky', price: 44 },
-  { categoryId: 'franky', name: 'Paneer Thgada Franky', price: 46 },
-  { categoryId: 'franky', name: 'Chicken Thgada franky', price: 47 },
-  { categoryId: 'franky', name: 'Modi Franky', price: 51 }
+    // Franky
+    { categoryId: 'franky', name: 'Paneer Franky', price: 32 },
+    { categoryId: 'franky', name: 'Paneer Cheese Franky', price: 42 },
+    { categoryId: 'franky', name: 'Paneer Tagada Franky', price: 47 },
+    { categoryId: 'franky', name: 'Veg Franky', price: 26 },
+    { categoryId: 'franky', name: 'Veg Cheese Franky', price: 37 },
+    { categoryId: 'franky', name: 'Veg Tagada Franky', price: 42 },
+    { categoryId: 'franky', name: 'Egg Franky', price: 32 },
+    { categoryId: 'franky', name: 'Egg Cheese Franky', price: 42 },
+    { categoryId: 'franky', name: 'Egg Tagada Franky', price: 47 },
+    { categoryId: 'franky', name: 'Chicken Franky', price: 37 },
+    { categoryId: 'franky', name: 'Chicken Cheese Franky', price: 47 },
+    { categoryId: 'franky', name: 'Chicken Tagada Franky', price: 53 },
 ];
 
 async function clearCollection(collectionName: string) {
@@ -324,7 +252,7 @@ async function clearCollection(collectionName: string) {
 
 async function seedDatabase() {
     try {
-        console.log('🌱 Starting H2 Canteen database seeding...');
+        console.log('🌱 Starting aromas database seeding...');
         console.log(`   Project: ${process.env.FIREBASE_ADMIN_PROJECT_ID}`);
 
         // 1. Clear existing data
@@ -393,7 +321,7 @@ async function seedDatabase() {
         console.log(`📊 Summary:`);
         console.log(`   • Categories: ${CATEGORIES.length}`);
         console.log(`   • Products: ${PRODUCTS.length}`);
-        console.log(`   • Vendor: H2 Canteen`);
+        console.log(`   • Vendor: aromas`);
         console.log(`   • Firebase Project: ${process.env.FIREBASE_ADMIN_PROJECT_ID}`);
         console.log('='.repeat(60) + '\n');
 

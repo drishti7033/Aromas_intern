@@ -72,7 +72,7 @@ export default function QuantitySelector({ product, size = 'md' }: QuantitySelec
             onClick={handleAdd}
             className={`flex items-center justify-center gap-1.5 ${s.btn} rounded-lg font-black tracking-wide transition-all duration-300 touch-manipulation shadow-sm
                 ${justAdded
-                    ? 'bg-green-500 text-white border-green-500 translate-y-[-1px]'
+                    ? 'bg-red-500 text-white border-red-500 translate-y-[-1px]'
                     : 'bg-white border border-red-500/20 text-red-600 hover:bg-red-600 hover:border-red-600 hover:text-white'
                 }`}
             aria-label={`Add ${product.name} to cart`}

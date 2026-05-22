@@ -30,13 +30,13 @@ export default async function HomePage() {
         <section id="categories" className="pt-6 pb-12 md:pt-8 md:pb-16 container mx-auto px-4 overflow-x-hidden">
           <div className="mb-8 text-center md:text-left">
             <h1 className="text-3xl md:text-5xl font-black text-gray-900 tracking-tighter mb-3 leading-tight">
-              H2canteen - IIT Bombay
+              Aromas - IIM Mumbai
             </h1>
             <h2 className="sr-only">
               {SEO_CONFIG.categories.join(' · ')}
             </h2>
             <p className="text-sm md:text-lg text-gray-600 font-bold max-w-2xl mx-auto md:mx-0 mb-8">
-              From North Indian to Chinese and Fast Food—H2canteen sorts your midnight cravings fast.
+              From North Indian to Chinese and Fast Food—aromas sorts your midnight cravings fast.
             </p>
             <div className="flex flex-wrap items-center justify-center md:justify-start gap-4">
               <Link href="/categories" className="w-full sm:w-auto bg-red-500 hover:bg-red-600 text-white font-bold py-3 px-8 rounded-xl transition-all text-sm shadow-lg shadow-red-500/20 text-center">
@@ -65,7 +65,7 @@ export default async function HomePage() {
       </h2>
 
       <p className="mt-1 text-sm text-zinc-500">
-        Fast, affordable and student-friendly food delivery inside IIT Bombay.
+        Fast, affordable and student-friendly food delivery inside IIM Mumbai.
       </p>
     </div>
 
@@ -85,7 +85,7 @@ export default async function HomePage() {
           </h3>
 
           <p className="mt-1 text-sm text-zinc-500 leading-5">
-            No extra charges inside IIT Bombay campus.
+            No extra charges inside IIM Mumbai campus.
           </p>
         </div>
       </div>
@@ -111,7 +111,7 @@ export default async function HomePage() {
       {/* Feature */}
       <div className="flex items-center gap-4 bg-white px-6 py-5">
 
-        <div className="w-14 h-14 rounded-2xl bg-green-50 flex items-center justify-center text-2xl shrink-0">
+        <div className="w-14 h-14 rounded-2xl bg-red-50 flex items-center justify-center text-2xl shrink-0">
           💰
         </div>
 

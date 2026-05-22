@@ -195,8 +195,8 @@ export default function Header({ variant = 'default', checkoutStep = 1 }: Header
                     >
                         <Menu size={22} />
                     </button>
-                    <Link href="/" title="H2canteen IIT Bombay">
-                        <span className="text-xl font-black tracking-tighter text-gray-900" style={{ letterSpacing: '-0.04em' }}>H<sub>2</sub> Canteen</span>
+                    <Link href="/" title="Aromas IIM Mumbai">
+                        <span className="text-xl font-black tracking-tighter text-gray-900" style={{ letterSpacing: '-0.04em' }}>aromas</span>
                     </Link>
                 </div>
 
@@ -306,8 +306,8 @@ export default function Header({ variant = 'default', checkoutStep = 1 }: Header
                 {variant === 'checkout' ? (
                     <>
                         {/* Logo */}
-                        <Link href="/" className="justify-self-start" title="H2canteen IIT Bombay">
-                            <span className="text-2xl font-black tracking-tight text-gray-900" style={{ fontFamily: 'var(--font-geist-sans, sans-serif)', letterSpacing: '-0.03em' }}>H<sub>2</sub> Canteen</span>
+                        <Link href="/" className="justify-self-start" title="Aromas IIM Mumbai">
+                            <span className="text-2xl font-black tracking-tight text-gray-900" style={{ fontFamily: 'var(--font-geist-sans, sans-serif)', letterSpacing: '-0.03em' }}>aromas</span>
                         </Link>
 
                         {/* Checkout stepper */}
@@ -369,8 +369,8 @@ export default function Header({ variant = 'default', checkoutStep = 1 }: Header
                 ) : (
                     <>
                         {/* Logo */}
-                        <Link href="/" className="justify-self-start" title="H2canteen IIT Bombay">
-                            <span className="text-2xl font-black tracking-tight text-gray-900" style={{ fontFamily: 'var(--font-geist-sans, sans-serif)', letterSpacing: '-0.03em' }}>H<sub>2</sub> Canteen</span>
+                        <Link href="/" className="justify-self-start" title="Aromas IIM Mumbai">
+                            <span className="text-2xl font-black tracking-tight text-gray-900" style={{ fontFamily: 'var(--font-geist-sans, sans-serif)', letterSpacing: '-0.03em' }}>aromas</span>
                         </Link>
 
                         {/* Search bar */}

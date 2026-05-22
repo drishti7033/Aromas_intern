@@ -3,9 +3,9 @@ import MenuContent from './MenuContent';
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-    title: 'Menu | Student Favorites at IIT Bombay',
-    description: 'Explore the full menu of H2canteen at IIT Bombay campus. North Indian, Chinese, Fast Food, and late-night specials.',
-    keywords: ['H2canteen menu', 'iim ahmedabad food menu', 'late night menu iima', 'paneer paratha iima'],
+    title: 'Menu | Student Favorites at IIM Mumbai',
+    description: 'Explore the full menu of aromas at IIM Mumbai campus. North Indian, Chinese, Fast Food, and late-night specials.',
+    keywords: ['aromas menu', 'iim ahmedabad food menu', 'late night menu iima', 'paneer paratha iima'],
 };
 
 export default function MenuPage() {

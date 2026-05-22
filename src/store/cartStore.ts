@@ -72,7 +72,7 @@ export const useCartStore = create<CartStore>()(
                 get().subtotal() + get().dukanFee() + get().deliveryFee(),
         }),
         {
-            name: 'H2-Canteen-cart-storage',
+            name: 'aromas-cart-storage',
         }
     )
 );

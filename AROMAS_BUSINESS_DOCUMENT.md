@@ -1,9 +1,9 @@
-# H2-Canteen: Business & Product Document
+# aromas: Business & Product Document
 
 ## 1. Business Overview--
 
 **What the business is**
-H2-Canteen is a modern, high-performance commerce and ordering platform designed specifically for college campuses, hostels, and localized vendor ecosystems. It bridges the gap between students/customers and local food vendors by providing a seamless, end-to-end digital ordering, payment, and kitchen management system.
+aromas is a modern, high-performance commerce and ordering platform designed specifically for college campuses, hostels, and localized vendor ecosystems. It bridges the gap between students/customers and local food vendors by providing a seamless, end-to-end digital ordering, payment, and kitchen management system.
 
 **Problem we are solving**
 - **Long Queues & Wait Times:** Students and campus residents waste significant time waiting in lines during peak hours.
@@ -15,7 +15,7 @@ H2-Canteen is a modern, high-performance commerce and ordering platform designed
 - **Vendors (Kitchens/Canteens):** Local food operators needing robust, high-speed tools (POS, Kitchen Display Systems, printed KOTs) to manage complex operations smoothly.
 
 **Why this product matters**
-H2-Canteen digitizes micro-economies. By providing enterprise-grade SaaS tools (typically reserved for large restaurant chains) to local campus canteens, we empower small vendors to scale their operations while giving students an unparalleled, frictionless dining experience.
+aromas digitizes micro-economies. By providing enterprise-grade SaaS tools (typically reserved for large restaurant chains) to local campus canteens, we empower small vendors to scale their operations while giving students an unparalleled, frictionless dining experience.
 
 ---
 
@@ -98,7 +98,7 @@ To become the defacto digital infrastructure for closed-loop, hyper-local econom
 ## 5. Execution Flow (Real-World Step-by-Step)
 
 **How a Vendor Joins:**
-1. H2-Canteen admin provisions a vendor account in Firestore.
+1. aromas admin provisions a vendor account in Firestore.
 2. Vendor logs into the highly dense, dark-themed POS portal.
 3. Vendor sets up their menu categories, items, and hardware printer via `settings`.
 

@@ -90,7 +90,7 @@ export async function GET(req: NextRequest) {
         const { error } = await resend.emails.send({
             from: 'ByteBiz <noreply@aroma.in>',
             to: vendorEmail,
-            subject: `Monthly Archive — ${monthLabel} · H2canteen`,
+            subject: `Monthly Archive — ${monthLabel} · aromas`,
             html: buildArchiveEmailHtml({
                 monthLabel,
                 totalOrders: archived,
@@ -139,7 +139,7 @@ function buildArchiveEmailHtml(data: {
 
     <div style="background:linear-gradient(135deg,#111827,#1F2937);padding:28px 32px;">
       <div style="font-size:11px;font-weight:700;color:#6B7280;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:6px;">Monthly Archive</div>
-      <h1 style="margin:0;font-size:22px;font-weight:800;color:#fff;">H2canteen</h1>
+      <h1 style="margin:0;font-size:22px;font-weight:800;color:#fff;">aromas</h1>
       <p style="margin:4px 0 0;font-size:13px;color:#9CA3AF;">${monthLabel} · Data archived successfully</p>
     </div>
 
@@ -177,7 +177,7 @@ function buildArchiveEmailHtml(data: {
     </div>
 
     <div style="padding:16px 32px;border-top:1px solid #F3F4F6;">
-      <p style="margin:0;font-size:11px;color:#9CA3AF;">ByteBiz · IIT Bombay Campus · Automated monthly archive</p>
+      <p style="margin:0;font-size:11px;color:#9CA3AF;">ByteBiz · IIM Mumbai Campus · Automated monthly archive</p>
     </div>
   </div>
 </div>

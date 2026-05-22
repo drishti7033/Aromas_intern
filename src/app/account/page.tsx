@@ -417,12 +417,12 @@ export default function AccountPage() {
                                                             <div className="w-9 h-9 rounded overflow-hidden bg-orange-100 flex-shrink-0">
                                                                 <img
                                                                     src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=80&q=80"
-                                                                    alt="H2canteen"
+                                                                    alt="aromas"
                                                                     className="w-full h-full object-cover"
                                                                 />
                                                             </div>
                                                             <span className="text-sm font-semibold text-red-500">
-                                                                H2canteen, IIT Bombay
+                                                                aromas, IIM Mumbai
                                                             </span>
                                                         </div>
                                                         <div className="flex items-center justify-between">
@@ -716,7 +716,7 @@ function ProfileTab({ user, userProfile, onSignOut }: { user: any, userProfile: 
             </div>
 
             <p className="text-[10px] text-gray-400 text-center uppercase tracking-widest font-bold">
-                ⚡ Fast Deliveries for IIT Bombay Campus
+                ⚡ Fast Deliveries for IIM Mumbai Campus
             </p>
         </div>
     );

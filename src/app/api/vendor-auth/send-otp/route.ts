@@ -46,7 +46,7 @@ export async function POST(request: NextRequest) {
 
         // Send email first — only store OTP if email succeeds
         const { error } = await getResend().emails.send({
-            from: 'ByteBiz <noreply@h2canteen.in>',
+            from: 'ByteBiz <noreply@aromas.in>',
             to: [normalizedEmail],
             subject: `Your ByteBiz login code: ${otp}`,
             html: `
@@ -63,7 +63,7 @@ export async function POST(request: NextRequest) {
                     <p style="text-align: center; font-size: 15px; color: #64748b; margin: 0 0 32px;">Enter this code to access your vendor dashboard.</p>
 
                     <div style="background: #f8fafc; border: 2px solid #e2e8f0; border-radius: 16px; padding: 32px; text-align: center; margin-bottom: 24px;">
-                        <span style="font-size: 44px; font-weight: 900; color: #0B6F3A; letter-spacing: 12px; font-family: 'Courier New', monospace;">${otp}</span>
+                        <span style="font-size: 44px; font-weight: 900; color: #E8453C; letter-spacing: 12px; font-family: 'Courier New', monospace;">${otp}</span>
                     </div>
 
                     <p style="text-align: center; font-size: 13px; color: #94a3b8; margin: 0 0 4px;">This code expires in <strong>5 minutes</strong>. Do not share it with anyone.</p>

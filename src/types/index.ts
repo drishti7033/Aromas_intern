@@ -1,4 +1,4 @@
-// Core domain types for the H2-Canteen application
+// Core domain types for the aromas application
 
 export interface Category {
   id: string;

@@ -164,7 +164,7 @@ export async function buildReportWorkbook(
     // Title
     txSheet.mergeCells('A1:J1');
     const title1 = txSheet.getCell('A1');
-    title1.value = `H2canteen · Transaction Report · ${meta.dateLabel}`;
+    title1.value = `aromas · Transaction Report · ${meta.dateLabel}`;
     title1.font  = { bold: true, size: 14, color: { argb: INDIGO } };
     title1.alignment = { horizontal: 'center', vertical: 'middle' };
     txSheet.getRow(1).height = 28;
@@ -229,7 +229,7 @@ export async function buildReportWorkbook(
 
     itemSheet.mergeCells('A1:F1');
     const title2 = itemSheet.getCell('A1');
-    title2.value = `H2canteen · Item Sales Summary · ${meta.dateLabel}`;
+    title2.value = `aromas · Item Sales Summary · ${meta.dateLabel}`;
     title2.font  = { bold: true, size: 14, color: { argb: INDIGO } };
     title2.alignment = { horizontal: 'center', vertical: 'middle' };
     itemSheet.getRow(1).height = 28;

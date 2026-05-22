@@ -123,7 +123,7 @@ function buildEmailHtml(data: {
     <!-- Header -->
     <div style="background:linear-gradient(135deg,#6366F1,#4F46E5);padding:28px 32px;">
       <div style="font-size:11px;font-weight:700;color:#C7D2FE;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:6px;">Daily Report</div>
-      <h1 style="margin:0;font-size:22px;font-weight:800;color:#fff;">H2canteen</h1>
+      <h1 style="margin:0;font-size:22px;font-weight:800;color:#fff;">aromas</h1>
       <p style="margin:4px 0 0;font-size:13px;color:#A5B4FC;">${dateLabel}</p>
     </div>
 
@@ -181,7 +181,7 @@ function buildEmailHtml(data: {
 
     <!-- Footer -->
     <div style="padding:16px 24px;border-top:1px solid #F3F4F6;">
-      <p style="margin:0;font-size:11px;color:#9CA3AF;">ByteBiz · IIT Bombay Campus · Automated daily report</p>
+      <p style="margin:0;font-size:11px;color:#9CA3AF;">ByteBiz · IIM Mumbai Campus · Automated daily report</p>
     </div>
   </div>
 </div>

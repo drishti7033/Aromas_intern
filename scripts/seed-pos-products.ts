@@ -33,7 +33,7 @@ if (!getApps().length) {
 
 const db = getFirestore();
 
-const COMMON_CATEGORY = 'H2-Canteen-menu';
+const COMMON_CATEGORY = 'aromas-menu';
 
 function genCode(name: string): string {
     return name.trim().split(/\s+/)

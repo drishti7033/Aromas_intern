@@ -61,7 +61,7 @@ async function run() {
       console.error('\n>>> NOT_FOUND (code 5) almost always means the Firestore database');
       console.error('>>> has NOT been created in the Firebase Console.');
       console.error('>>> Fix:');
-      console.error('>>>   1. Open https://console.firebase.google.com/project/H2-Canteen-official/firestore');
+      console.error('>>>   1. Open https://console.firebase.google.com/project/aromas-official/firestore');
       console.error('>>>   2. Click "Create database"');
       console.error('>>>   3. Choose "Production mode" or "Test mode"');
       console.error('>>>   4. Choose a region and confirm');

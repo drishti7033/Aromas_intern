@@ -1,8 +1,8 @@
 {
   "id": "/",
-  "name": "H2canteen",
+  "name": "aromas",
   "short_name": "Aroma",
-  "description": "Order food from H2canteen, IIT Bombay",
+  "description": "Order food from aromas, IIM Mumbai",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#ffffff",

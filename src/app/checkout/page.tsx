@@ -284,7 +284,7 @@ export default function CheckoutPage() {
                             ❌
                         </div>
                         <h2 className="text-2xl font-bold text-gray-900 mb-2">Store is Closed</h2>
-                        <p className="text-gray-500 mb-6">H2canteen is currently not accepting new orders. Please try again later.</p>
+                        <p className="text-gray-500 mb-6">aromas is currently not accepting new orders. Please try again later.</p>
                         <button onClick={() => router.push('/menu')} className="bg-red-500 text-white font-bold py-3 px-6 rounded-xl hover:bg-red-600 transition-colors">
                             Return to Menu
                         </button>
@@ -370,7 +370,7 @@ export default function CheckoutPage() {
                                         <span className="text-red-500 text-lg">📍</span>
                                     </div>
                                     <div>
-                                        <p className="font-semibold text-gray-900 text-sm">IIT Bombay Campus</p>
+                                        <p className="font-semibold text-gray-900 text-sm">IIM Mumbai Campus</p>
                                         <p className="text-xs text-gray-400">Powai, Mumbai — 400087</p>
                                     </div>
                                 </div>

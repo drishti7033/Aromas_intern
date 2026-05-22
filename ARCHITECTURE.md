@@ -1,4 +1,4 @@
-# H2-Canteen — Technical Architecture & Product Ecosystem Document
+# aromas — Technical Architecture & Product Ecosystem Document
 
 **Version 1.0 · May 2026 · Internal Engineering Document**
 **Derived from live codebase analysis · No hallucinated features**
@@ -36,7 +36,7 @@
 
 ## 1. Executive Product Overview
 
-**H2-Canteen** is a production-grade, full-stack campus food commerce platform deployed at IIT Bombay. It is the first live instantiation of the **ByteBiz** vendor operating system — a B2B SaaS infrastructure product built for campus-bound food vendors who lack digital commerce infrastructure.
+**aromas** is a production-grade, full-stack campus food commerce platform deployed at IIM Mumbai. It is the first live instantiation of the **ByteBiz** vendor operating system — a B2B SaaS infrastructure product built for campus-bound food vendors who lack digital commerce infrastructure.
 
 The platform simultaneously serves three distinct user groups:
 
@@ -48,7 +48,7 @@ The platform simultaneously serves three distinct user groups:
 
 **Key business metrics built into the platform:**
 
-- **Delivery scope:** Hostel-to-room delivery (IIT Bombay hostel clusters)
+- **Delivery scope:** Hostel-to-room delivery (IIM Mumbai hostel clusters)
 - **Dual order modes:** Online (UPI/card via Cashfree) + POS (walk-in, cash/UPI)
 - **Platform fee model:** ₹2 per paid online order (collected daily via settlement system)
 - **Settlement enforcement:** Online ordering auto-locks until daily platform fee is paid
@@ -58,14 +58,14 @@ The platform simultaneously serves three distinct user groups:
 
 ## 2. Complete Platform Vision
 
-H2-Canteen is not a standalone food ordering app. It is the **first deployed node of ByteBiz** — a replicable campus commerce operating system. The architecture is explicitly designed for multi-tenancy: the codebase can be redeployed for any campus vendor with only environment variable changes.
+aromas is not a standalone food ordering app. It is the **first deployed node of ByteBiz** — a replicable campus commerce operating system. The architecture is explicitly designed for multi-tenancy: the codebase can be redeployed for any campus vendor with only environment variable changes.
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
 │                    ByteBiz Platform Layer                        │
 │                                                                 │
 │  ┌──────────────────┐   ┌──────────────────┐   ┌────────────┐  │
-│  │  H2-Canteen (IIM)    │   │  H4 Canteen(IIT) │   │  Future    │  │
+│  │  aromas (IIM)    │   │  H4 Canteen(IIT) │   │  Future    │  │
 │  │  (LIVE ✅)        │   │  (Next deploy)   │   │  Campus N  │  │
 │  └──────────────────┘   └──────────────────┘   └────────────┘  │
 │                                                                 │
@@ -199,7 +199,7 @@ Additional Apps (same repo):
 
 ```
 ┌─────────────────────────────────────────────────────────────────────┐
-│                      H2-Canteen PLATFORM (ByteBiz)                       │
+│                      aromas PLATFORM (ByteBiz)                       │
 │                                                                     │
 │  ┌──────────────────────────────────────────────────────────────┐  │
 │  │                   CUSTOMER EXPERIENCE                         │  │
@@ -761,7 +761,7 @@ All vendor API routes follow this verification chain:
 
 | Data | Storage | Key | TTL |
 |------|---------|-----|-----|
-| Customer email | localStorage | `H2-Canteen_user_email` | 60 days |
+| Customer email | localStorage | `aromas_user_email` | 60 days |
 | Vendor email | localStorage | `vendorEmail` | Persistent |
 | OTP | Upstash Redis | `otp:{email}` | 5 minutes |
 | Rate limit counter | Upstash Redis | `ratelimit:{email}` | 10 minutes |
@@ -1281,13 +1281,13 @@ POST /api/payment/webhook
 
 ### Current State: Single-Tenant Deployment
 
-H2-Canteen is a **single-vendor deployment** of the ByteBiz platform. The entire system serves one vendor (one Firestore project, one Cashfree account, one set of env vars). Multi-tenancy is achieved today by **cloning and redeploying** for each new vendor.
+aromas is a **single-vendor deployment** of the ByteBiz platform. The entire system serves one vendor (one Firestore project, one Cashfree account, one set of env vars). Multi-tenancy is achieved today by **cloning and redeploying** for each new vendor.
 
 ```
 ByteBiz Multi-Tenant Strategy:
 
 TODAY (per-vendor deploy):
-  H2-Canteen.bytebiz.in → Firestore Project A, Cashfree Account A
+  aromas.bytebiz.in → Firestore Project A, Cashfree Account A
   h4canteen.bytebiz.in → Firestore Project B, Cashfree Account B
 
 FUTURE (single platform, multi-tenant):
@@ -1296,7 +1296,7 @@ FUTURE (single platform, multi-tenant):
   │                                                        │
   │  Tenant resolution via subdomain in middleware.ts:     │
   │    h4canteen.bytebiz.in → vendorId: 'h4canteen'       │
-  │    H2-Canteen.bytebiz.in    → vendorId: 'H2-Canteen'           │
+  │    aromas.bytebiz.in    → vendorId: 'aromas'           │
   │                                                        │
   │  All data scoped to vendorId in every query            │
   └────────────────────────────────────────────────────────┘
@@ -1519,7 +1519,7 @@ Every PR:
 
 ```bash
 git clone <repo>
-cd H2-Canteen
+cd aromas
 
 # Install dependencies
 npm install
@@ -1604,7 +1604,7 @@ scripts/
 
 ---
 
-*Document generated from live codebase analysis of `/Users/rahuldara/IIT/H2-Canteen`.*
+*Document generated from live codebase analysis of `/Users/rahuldara/IIT/aromas`.*
 *All features described are derived from existing code, API routes, schemas, and lib modules.*
 *No features are hallucinated. Sections marked "planned" or "recommended" are architectural proposals.*
 *Generated: May 2026*

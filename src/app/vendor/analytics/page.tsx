@@ -292,7 +292,7 @@ export default function VendorAnalytics() {
                     ordersCSV: ordersCSV(),
                     itemsCSV: itemsCSV(),
                     filename: `sales-report-${new Date().toLocaleDateString('en-CA')}.csv`,
-                    subject: `Sales Report — ${rangeLabel} · H2canteen`,
+                    subject: `Sales Report — ${rangeLabel} · aromas`,
                     summary: {
                         revenue: metrics.revenue,
                         orders: metrics.count,

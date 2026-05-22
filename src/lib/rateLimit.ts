@@ -45,7 +45,7 @@ function getRatelimiter(maxRequests: number, windowSeconds: number): Ratelimit |
         redis: new Redis({ url, token }),
         limiter: Ratelimit.slidingWindow(maxRequests, `${windowSeconds}s`),
         analytics: false,
-        prefix: 'H2-Canteen_rl',
+        prefix: 'aromas_rl',
     });
 
     return _ratelimit;
