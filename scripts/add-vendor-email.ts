@@ -65,7 +65,7 @@ const vendorEmails = [
     'dararahull17@gmail.com',
     'vendor3@gmail.com',
      'vendor3@gmail.com',
-
+     'frreyahbhhangale@gmail.com',
 ];
 
 async function main() {

@@ -10,6 +10,17 @@ import MobileCartBar from '@/components/cart/MobileCartBar';
 import { Category, Product } from '@/types';
 import { getCategories, getAllProducts, MOCK_CATEGORIES, MOCK_PRODUCTS } from '@/lib/firestore';
 
+// Maps categoryId aliases → canonical categoryId in Firestore categories collection.
+// Keeps customer-site grouping in sync with the vendor portal's ONLINE_CATEGORY_MAP.
+const CATEGORY_ALIASES: Record<string, string> = {
+    'paratha-roti': 'paratha',
+    'paratha-/-roti': 'paratha',
+};
+
+function canonicalizeCategoryId(id: string): string {
+    return CATEGORY_ALIASES[id.toLowerCase()] ?? id;
+}
+
 export default function MenuContent() {
     const searchParams = useSearchParams();
     const initialCategoryId = searchParams.get('category') ?? '';
@@ -45,21 +56,23 @@ export default function MenuContent() {
     const activeCategoryName = activeCategoryMatch?.name ?? '';
     const activeCategoryAlternative = activeCategoryName.toLowerCase().replace(/\s+/g, '-');
 
-    const activeProducts = products.filter((p) =>
-        p.categoryId === activeCategory ||
-        p.categoryId === activeCategoryAlternative ||
-        p.categoryId === activeCategoryName ||
-        (p as any).category === activeCategoryName
-    );
+    const activeProducts = products.filter((p) => {
+        const pid = canonicalizeCategoryId(p.categoryId ?? '');
+        return pid === activeCategory ||
+            pid === activeCategoryAlternative ||
+            pid === activeCategoryName ||
+            (p as any).category === activeCategoryName;
+    });
 
     const getProductCount = (cat: Category) => {
         const alt = cat.name.toLowerCase().replace(/\s+/g, '-');
-        return products.filter((p) =>
-            p.categoryId === cat.id ||
-            p.categoryId === alt ||
-            p.categoryId === cat.name ||
-            (p as any).category === cat.name
-        ).length;
+        return products.filter((p) => {
+            const pid = canonicalizeCategoryId(p.categoryId ?? '');
+            return pid === cat.id ||
+                pid === alt ||
+                pid === cat.name ||
+                (p as any).category === cat.name;
+        }).length;
     };
 
     const handleCategoryClick = (id: string) => {
