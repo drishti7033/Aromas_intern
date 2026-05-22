@@ -7,6 +7,8 @@ import { Flame, Clock, ShoppingBag } from 'lucide-react';
 import type { Metadata } from 'next';
 import { SEO_CONFIG } from '@/lib/seo-config';
 
+export const dynamic = 'force-dynamic';
+
 export const metadata: Metadata = {
   title: SEO_CONFIG.defaultTitle,
   description: SEO_CONFIG.defaultDescription,

@@ -23,21 +23,39 @@ const LOCAL_CATEGORY_IMAGES: Record<string, string> = {
     'veg-gravy': '/categories/veg-gravy.jpeg',
 };
 
+// Mirrors the same aliases used on the client-side menu page.
+const CATEGORY_ALIASES: Record<string, string> = {
+    'paratha-roti': 'paratha',
+    'paratha-/-roti': 'paratha',
+};
+
 export async function getCategories(): Promise<Category[]> {
     try {
-        const snap = await adminDb.collection('categories').get();
-        const results = snap.docs.map((d) => {
+        // Fetch categories and products in parallel; compute counts from live data
+        // so productCount is always accurate regardless of what's stored in the doc.
+        const [catsSnap, prodsSnap] = await Promise.all([
+            adminDb.collection('categories').get(),
+            adminDb.collection('products').get(),
+        ]);
+
+        const counts: Record<string, number> = {};
+        for (const d of prodsSnap.docs) {
+            const raw = (d.data().categoryId ?? '') as string;
+            const catId = CATEGORY_ALIASES[raw.toLowerCase()] ?? raw;
+            if (catId) counts[catId] = (counts[catId] ?? 0) + 1;
+        }
+
+        const results = catsSnap.docs.map((d) => {
             const data = d.data();
             const imageURL = LOCAL_CATEGORY_IMAGES[d.id] ||
                 (typeof data.imageURL === 'string' && data.imageURL.startsWith('http') ? data.imageURL : '');
             // Explicitly pick only serializable fields — avoids passing Firestore
-            // Timestamp objects (e.g. createdAt) to Client Components, which Next.js
-            // cannot serialize across the Server/Client boundary.
+            // Timestamp objects (e.g. createdAt) to Client Components.
             const category: Category = {
                 id: d.id,
                 name: typeof data.name === 'string' ? data.name : '',
                 imageURL,
-                ...(typeof data.productCount === 'number' ? { productCount: data.productCount } : {}),
+                productCount: counts[d.id] ?? 0,
             };
             return category;
         });

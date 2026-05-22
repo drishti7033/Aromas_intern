@@ -4,6 +4,8 @@ import { getCategories } from '@/lib/firestore-server';
 import type { Metadata } from 'next';
 import { SEO_CONFIG } from '@/lib/seo-config';
 
+export const dynamic = 'force-dynamic';
+
 export const metadata: Metadata = {
     title: {
         absolute: SEO_CONFIG.defaultTitle,
@@ -18,10 +20,10 @@ export const metadata: Metadata = {
 export default async function CategoriesPage() {
     const allCategories = await getCategories();
 
-    // Filter: only show categories with ≥3 products, valid names, no test data
+    // Filter: only show categories with ≥1 product, valid names, no test data
     const categories = allCategories.filter((cat) => {
         const count = cat.productCount ?? 0;
-        if (count < 3) return false;
+        if (count < 1) return false;
         const name = (cat.name ?? '').trim().toLowerCase();
         if (!name || name.length < 2) return false;
         if (name.includes('test') || name.includes('tmp') || name.includes('debug')) return false;
