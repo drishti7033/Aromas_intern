@@ -209,7 +209,7 @@ const CATEGORY_NAMES: Record<string, string> = {
     'biryani': 'Biryani',
     'veg-gravy': 'Veg Gravy',
     'non-veg-gravy': 'Non Veg Gravy',
-    'paratha-roti': 'Paratha / Roti',
+    'paratha-roti': 'Paratha',
     'shawrma': 'Shawrma',
     'sandwich': 'Sandwich',
     'cold-drinks': 'Cold Drinks',

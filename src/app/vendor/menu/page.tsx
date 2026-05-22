@@ -43,7 +43,7 @@ const POS_CATEGORY_ORDER = [
     'Indian Rice',
     'Non Veg Gravy',
     'Noodles',
-    'Paratha / Roti',
+    'Paratha',
     'Sandwich',
     'Shawrma',
     'Veg Gravy',
@@ -98,8 +98,8 @@ const ONLINE_CATEGORY_MAP: Record<string, string> = {
     'indian-rice': 'Indian Rice',
     'non-veg-gravy': 'Non Veg Gravy',
     'noodles': 'Noodles',
-    'paratha': 'Paratha / Roti',
-    'paratha-roti': 'Paratha / Roti',
+    'paratha': 'Paratha',
+    'paratha-roti': 'Paratha',
     'sandwich': 'Sandwich',
     'shawrma': 'Shawrma',
     'veg-gravy': 'Veg Gravy',
@@ -107,14 +107,14 @@ const ONLINE_CATEGORY_MAP: Record<string, string> = {
 
 const ONLINE_CATEGORY_ORDER = [
     'Biryani', 'Chaat', 'Chinese Dry Item', 'Chinese Rice', 'Cold Drinks',
-    'Frankie', 'Indian Rice', 'Non Veg Gravy', 'Noodles', 'Paratha / Roti',
+    'Frankie', 'Indian Rice', 'Non Veg Gravy', 'Noodles', 'Paratha',
     'Sandwich', 'Shawrma', 'Veg Gravy',
 ];
 
 function inferOnlineCategoryFromName(name: string): string {
     const n = name.toLowerCase().trim();
 
-    if (n.includes('paratha') || n === 'roti' || n === 'plain roti') return 'Paratha / Roti';
+    if (n.includes('paratha') || n === 'roti' || n === 'plain roti') return 'Paratha';
     if (n.includes('franky') || n.includes('frankie')) return 'Frankie';
     if (n.includes('lassi') || n.includes('milkshake') || n.includes('cold drink') ||
         n.includes('sprite') || n.includes('pepsi') || n.includes('coke') ||

@@ -62,7 +62,7 @@ const productImages: Record<string, string> = {
     'Paneer Kadai':
         'https://images.unsplash.com/photo-1701579231305-d84d8af9a3fd?q=80&w=1200',
 
-    // Paratha / Roti
+    // Paratha
     'Aloo Paratha':
         'https://images.unsplash.com/photo-1675242419542-5d2f6714a5f3?q=80&w=1200',
 

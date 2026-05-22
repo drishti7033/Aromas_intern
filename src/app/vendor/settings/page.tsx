@@ -27,13 +27,13 @@ type Section = 'General' | 'Hardware' | 'Notifications' | 'Appearance' | 'Pricin
 
 const ONLINE_CATEGORY_ORDER = [
     'Biryani', 'Chaat', 'Chinese Dry Item', 'Chinese Rice', 'Cold Drinks',
-    'Frankie', 'Indian Rice', 'Non Veg Gravy', 'Noodles', 'Paratha / Roti',
+    'Frankie', 'Indian Rice', 'Non Veg Gravy', 'Noodles', 'Paratha',
     'Sandwich', 'Shawrma', 'Veg Gravy',
 ];
 
 const POS_CATEGORY_ORDER = [
     'Biryani', 'Chaat', 'Chinese Dry Item', 'Chinese Rice', 'Cold Drinks',
-    'Frankie', 'Indian Rice', 'Non Veg Gravy', 'Noodles', 'Paratha / Roti',
+    'Frankie', 'Indian Rice', 'Non Veg Gravy', 'Noodles', 'Paratha',
     'Sandwich', 'Shawrma', 'Veg Gravy',
 ];
 
@@ -41,7 +41,7 @@ const ONLINE_CATEGORY_MAP: Record<string, string> = {
     'biryani': 'Biryani', 'chaat': 'Chaat', 'chinese-dry': 'Chinese Dry Item',
     'chinese-rice': 'Chinese Rice', 'cold-drinks': 'Cold Drinks', 'frankie': 'Frankie',
     'indian-rice': 'Indian Rice', 'non-veg-gravy': 'Non Veg Gravy', 'noodles': 'Noodles',
-    'paratha': 'Paratha / Roti', 'paratha-roti': 'Paratha / Roti', 'sandwich': 'Sandwich',
+    'paratha': 'Paratha', 'paratha-roti': 'Paratha', 'sandwich': 'Sandwich',
     'shawrma': 'Shawrma', 'veg-gravy': 'Veg Gravy',
 };
 
@@ -49,7 +49,7 @@ const POS_CATEGORY_SLUG_MAP: Record<string, string> = {
     'biryani': 'Biryani', 'chaat': 'Chaat', 'chinese-dry-item': 'Chinese Dry Item',
     'chinese-rice': 'Chinese Rice', 'cold-drinks': 'Cold Drinks', 'frankie': 'Frankie',
     'indian-rice': 'Indian Rice', 'non-veg-gravy': 'Non Veg Gravy', 'noodles': 'Noodles',
-    'paratha-/-roti': 'Paratha / Roti', 'paratha': 'Paratha / Roti', 'sandwich': 'Sandwich',
+    'paratha-/-roti': 'Paratha', 'paratha': 'Paratha', 'sandwich': 'Sandwich',
     'shawrma': 'Shawrma', 'veg-gravy': 'Veg Gravy',
 };
 

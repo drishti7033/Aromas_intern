@@ -649,7 +649,7 @@ export const MOCK_CATEGORIES: Category[] = [
     { id: 'biryani', name: 'Biryani', imageURL: LOCAL_CATEGORY_IMAGES['biryani'] || '', productCount: 6 },
     { id: 'chinese-rice', name: 'Chinese Rice', imageURL: LOCAL_CATEGORY_IMAGES['chinese-rice'] || '', productCount: 15 },
     { id: 'noodles', name: 'Noodles', imageURL: LOCAL_CATEGORY_IMAGES['noodles'] || '', productCount: 9 },
-    { id: 'paratha-roti', name: 'Paratha / Roti', imageURL: LOCAL_CATEGORY_IMAGES['paratha-roti'] || '', productCount: 8 },
+    { id: 'paratha-roti', name: 'Paratha', imageURL: LOCAL_CATEGORY_IMAGES['paratha-roti'] || '', productCount: 8 },
     { id: 'chinese-dry', name: 'Chinese Dry Item', imageURL: LOCAL_CATEGORY_IMAGES['chinese-dry'] || '', productCount: 8 },
     { id: 'frankie', name: 'Frankie', imageURL: LOCAL_CATEGORY_IMAGES['frankie'] || '', productCount: 12 },
 ];

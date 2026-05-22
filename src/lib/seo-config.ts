@@ -1,6 +1,6 @@
 export const SEO_CONFIG = {
   defaultTitle: "H2canteen, IIT Bombay - Online Store",
-  defaultDescription: "Bestsellers · Maggi · Sandwich · Cold Drinks · Chaat · Shawarma · Biryani · Chinese Rice · Noodles · Paratha / Roti",
+  defaultDescription: "Bestsellers · Maggi · Sandwich · Cold Drinks · Chaat · Shawarma · Biryani · Chinese Rice · Noodles · Paratha",
   siteUrl: "https://aroma.in",
   campus: "IIT Bombay",
   campusLocation: "Powai, Mumbai",
@@ -15,7 +15,7 @@ export const SEO_CONFIG = {
     "Biryani",
     "Chinese Rice",
     "Noodles",
-    "Paratha / Roti"
+    "Paratha"
   ],
   keywords: [
     "H2canteen IIT Bombay",
