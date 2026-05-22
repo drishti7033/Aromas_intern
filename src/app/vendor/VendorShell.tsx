@@ -37,8 +37,8 @@ function LogoMark() {
         <Image
             src={logoSrc}
             alt="ByteBusiness POS"
-            height={100}
-            style={{ width: 'auto', height: '100px', objectFit: 'contain' }}
+            height={120}
+            style={{ width: 'auto', height: '55px', objectFit: 'contain' }}
             priority
         />
     );
