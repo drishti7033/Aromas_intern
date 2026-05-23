@@ -32,7 +32,7 @@ export async function POST(request: NextRequest) {
 
         // Send email first — only store OTP if email succeeds
         const { error } = await resend.emails.send({
-            from: 'aromas <noreply@aromas.in>',
+            from: 'aromas <noreply@aromadhaba.in>',
             to: [normalizedEmail],
             subject: `${otp} is your aromas login code`,
             html: `
