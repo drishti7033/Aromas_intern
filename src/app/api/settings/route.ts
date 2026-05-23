@@ -69,6 +69,20 @@ async function verifyVendor(req: NextRequest): Promise<string | NextResponse> {
     return NextResponse.json({ error: `Forbidden. Vendor role required. Tried keys: ${keysToTry.join(', ')}` }, { status: 403 });
 }
 
+export async function GET(req: NextRequest) {
+    const auth = await verifyVendor(req);
+    if (auth instanceof NextResponse) return auth;
+
+    try {
+        const snap = await adminDb.collection('settings').doc('storeSettings').get();
+        const data = snap.exists ? snap.data() : {};
+        return NextResponse.json({ settings: data });
+    } catch (err) {
+        console.error('[API/settings GET] Firestore read failed:', err);
+        return NextResponse.json({ error: 'Failed to fetch settings.' }, { status: 500 });
+    }
+}
+
 export async function PUT(req: NextRequest) {
     const auth = await verifyVendor(req);
     if (auth instanceof NextResponse) return auth;
@@ -124,6 +138,14 @@ export async function PUT(req: NextRequest) {
             return NextResponse.json({ error: 'closingTime must be "HH:MM".' }, { status: 422 });
         }
         updates.closingTime = body.closingTime;
+    }
+
+    // Store details fields
+    const stringFields = ['storeName', 'vendorPhone', 'streetArea', 'city', 'state', 'pinCode', 'gstin', 'currency'] as const;
+    for (const field of stringFields) {
+        if (field in body) {
+            updates[field] = typeof body[field] === 'string' ? (body[field] as string).trim() : '';
+        }
     }
 
     if (Object.keys(updates).length === 1) {

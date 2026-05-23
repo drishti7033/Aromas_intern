@@ -247,6 +247,19 @@ async function main() {
         process.exit(0);
     }
 
+    // Ensure the poscategories/aromas-menu document exists
+    const catRef = db.collection('poscategories').doc(COMMON_CATEGORY);
+    const catSnap = await catRef.get();
+    if (!catSnap.exists) {
+        await catRef.set({
+            id: COMMON_CATEGORY,
+            name: 'Aromas Menu',
+            imageURL: '',
+            createdAt: FieldValue.serverTimestamp(),
+        });
+        console.log(`✓ Created poscategories/${COMMON_CATEGORY}`);
+    }
+
     const colRef = db.collection('posProducts');
     const batch = db.batch();
 

@@ -11,6 +11,7 @@
     "start": "next start",
     "seed": "tsx scripts/seed-db.ts",
     "seed:aromas": "tsx scripts/seed-pos-products.ts",
+    "migrate:pos-categories": "tsx scripts/migrate-pos-categories.ts",
     "add-vendor-email": "tsx scripts/add-vendor-email.ts",
     "lint": "eslint",
     "electron:compile": "tsc -p tsconfig.electron.json && node -e \"require('fs').copyFileSync('electron/splash.html','dist-electron/splash.html')\"",

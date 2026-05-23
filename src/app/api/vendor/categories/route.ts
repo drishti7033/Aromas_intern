@@ -55,9 +55,13 @@ async function verifyVendor(req: NextRequest): Promise<{ uid: string; phone: str
 }
 
 // POST /api/vendor/categories — create a new category
+// Pass ?type=pos to write into poscategories instead of categories
 export async function POST(req: NextRequest) {
     const auth = await verifyVendor(req);
     if (auth instanceof NextResponse) return auth;
+
+    const type = req.nextUrl.searchParams.get('type');
+    const collection = type === 'pos' ? 'poscategories' : 'categories';
 
     let body: Record<string, unknown>;
     try { body = await req.json(); } catch {
@@ -73,11 +77,11 @@ export async function POST(req: NextRequest) {
     if (!slug) return NextResponse.json({ error: 'Invalid category name.' }, { status: 422 });
 
     try {
-        const existing = await adminDb.collection('categories').doc(slug).get();
+        const existing = await adminDb.collection(collection).doc(slug).get();
         if (existing.exists) {
             return NextResponse.json({ id: slug, existed: true }, { status: 200 });
         }
-        await adminDb.collection('categories').doc(slug).set({
+        await adminDb.collection(collection).doc(slug).set({
             id: slug,
             name: name.trim(),
             imageURL: imageURL ?? '',
@@ -91,12 +95,16 @@ export async function POST(req: NextRequest) {
 }
 
 // GET /api/vendor/categories — list all categories
+// Pass ?type=pos to fetch from poscategories instead of categories
 export async function GET(req: NextRequest) {
     const auth = await verifyVendor(req);
     if (auth instanceof NextResponse) return auth;
 
+    const type = req.nextUrl.searchParams.get('type');
+    const collection = type === 'pos' ? 'poscategories' : 'categories';
+
     try {
-        const snap = await adminDb.collection('categories').orderBy('name').get();
+        const snap = await adminDb.collection(collection).orderBy('name').get();
         const categories = snap.docs.map(d => ({ id: d.id, ...d.data() }));
         return NextResponse.json({ categories });
     } catch (err) {

@@ -176,6 +176,39 @@ export async function updateBusinessHours(hours: BusinessHours, idToken: string,
     }
 }
 
+export interface StoreDetails {
+    storeName: string;
+    vendorPhone: string;
+    streetArea: string;
+    city: string;
+    state: string;
+    pinCode: string;
+    gstin: string;
+    currency: string;
+}
+
+export const DEFAULT_STORE_DETAILS: StoreDetails = {
+    storeName: '', vendorPhone: '', streetArea: '',
+    city: 'Mumbai', state: 'Maharashtra', pinCode: '400076',
+    gstin: '', currency: 'INR',
+};
+
+export async function updateStoreDetails(details: StoreDetails, idToken: string, phone: string): Promise<void> {
+    const res = await fetch('/api/settings', {
+        method: 'PUT',
+        headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${idToken}`,
+            'x-vendor-phone': phone,
+        },
+        body: JSON.stringify(details),
+    });
+    if (!res.ok) {
+        const err = await res.json().catch(() => ({ error: res.statusText }));
+        throw new Error(err.error ?? 'Failed to update store details');
+    }
+}
+
 export async function toggleStoreStatus(isOpen: boolean, idToken: string, phone: string): Promise<void> {
     const res = await fetch('/api/settings', {
         method: 'PUT',

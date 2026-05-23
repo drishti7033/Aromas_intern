@@ -66,7 +66,7 @@ export default function VendorShell({ children }: { children: React.ReactNode })
 function VendorLayoutInner({ children }: { children: React.ReactNode }) {
     const pathname = usePathname();
     const router = useRouter();
-    const { isStoreOpen, toggleStore, unlockAudio, orders } = useVendor();
+    const { isStoreOpen, toggleStore, unlockAudio, orders, businessHours } = useVendor();
     const { isConnected: isPrinterConnected } = useThermalPrinter();
 
     const activeCount = orders.filter(o => isOrderActiveStatus(o.status)).length;
@@ -122,12 +122,51 @@ function VendorLayoutInner({ children }: { children: React.ReactNode }) {
         .filter(o => (o.status === 'Placed' || o.status === 'Pending') && o.orderType !== 'pos')
         .sort((a, b) => new Date(b.orderDate).getTime() - new Date(a.orderDate).getTime());
 
-    const todayDateStr = new Date().toDateString();
-    const todayOrders = orders.filter(o => new Date(o.orderDate).toDateString() === todayDateStr);
-    const todaysSales = todayOrders
+    // Business-day window: openingTime → closingTime (may cross midnight)
+    // e.g. 17:00 today → 04:00 next day. Orders placed between these timestamps
+    // belong to the current business day regardless of the calendar date.
+    const businessDayOrders = (() => {
+        const now = new Date();
+        const [openH, openM] = businessHours.openingTime.split(':').map(Number);
+        const [closeH, closeM] = businessHours.closingTime.split(':').map(Number);
+        const crossesMidnight = closeH * 60 + closeM < openH * 60 + openM;
+
+        let windowStart: Date;
+        let windowEnd: Date;
+
+        if (crossesMidnight) {
+            const nowMinutes = now.getHours() * 60 + now.getMinutes();
+            const closeMinutes = closeH * 60 + closeM;
+            if (nowMinutes < closeMinutes) {
+                // We're in the early-morning tail of yesterday's business day
+                windowStart = new Date(now);
+                windowStart.setDate(windowStart.getDate() - 1);
+                windowStart.setHours(openH, openM, 0, 0);
+            } else {
+                // We're in the evening start of today's business day
+                windowStart = new Date(now);
+                windowStart.setHours(openH, openM, 0, 0);
+            }
+            windowEnd = new Date(windowStart);
+            windowEnd.setDate(windowEnd.getDate() + 1);
+            windowEnd.setHours(closeH, closeM, 0, 0);
+        } else {
+            windowStart = new Date(now);
+            windowStart.setHours(openH, openM, 0, 0);
+            windowEnd = new Date(now);
+            windowEnd.setHours(closeH, closeM, 0, 0);
+        }
+
+        return orders.filter(o => {
+            const t = new Date(o.orderDate).getTime();
+            return t >= windowStart.getTime() && t <= windowEnd.getTime();
+        });
+    })();
+
+    const todaysSales = businessDayOrders
         .filter(o => o.status !== 'Cancelled')
         .reduce((sum, o) => sum + o.grandTotal, 0);
-    const todayOrderCount = todayOrders.length;
+    const todayOrderCount = businessDayOrders.length;
 
     const navItems = [
         { href: '/vendor', label: 'Dashboard', icon: <LayoutGrid size={14} />, active: pathname === '/vendor' },

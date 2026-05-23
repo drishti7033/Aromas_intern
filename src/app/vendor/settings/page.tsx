@@ -8,7 +8,8 @@ import PrinterSetupGuide from '@/components/vendor/PrinterSetupGuide';
 import { useAuth } from '@/contexts/AuthContext';
 import {
     listenToGSTSettings, updateGSTSettings,
-    updateBusinessHours,
+    updateBusinessHours, updateStoreDetails,
+    type StoreDetails, DEFAULT_STORE_DETAILS,
     toggleProductAvailability, togglePosProductAvailability,
     addProduct, updateProduct, deleteProduct,
     addPosProduct, updatePosProduct, deletePosProduct,
@@ -153,6 +154,10 @@ export default function VendorSettings() {
     useEffect(() => { setOpeningTime(businessHours.openingTime); }, [businessHours.openingTime]);
     useEffect(() => { setClosingTime(businessHours.closingTime); }, [businessHours.closingTime]);
 
+    // Store details
+    const [storeDetails, setStoreDetails] = useState<StoreDetails>(DEFAULT_STORE_DETAILS);
+    const [detailsSaving, setDetailsSaving] = useState(false);
+
     // Inventory state
     const [inventoryTab, setInventoryTab] = useState<'online' | 'pos'>('online');
     const [inventorySearch, setInventorySearch] = useState('');
@@ -160,6 +165,7 @@ export default function VendorSettings() {
     const [invModal, setInvModal] = useState<InventoryModal>(EMPTY_MODAL);
     const [customCategories, setCustomCategories] = useState<string[]>([]);
     const [firestoreCategories, setFirestoreCategories] = useState<string[]>([]);
+    const [posFirestoreCategories, setPosFirestoreCategories] = useState<string[]>([]);
     const [newCatModal, setNewCatModal] = useState<{
         open: boolean; name: string; saving: boolean;
         imageFile: File | null; imagePreview: string;
@@ -171,7 +177,33 @@ export default function VendorSettings() {
         return () => unsub();
     }, []);
 
-    // Load all Firestore categories on mount so newly created ones survive page reload
+    // Load store details from Firestore on mount
+    useEffect(() => {
+        if (!user) return;
+        user.getIdToken().then(tok => {
+            fetch('/api/settings', {
+                headers: { 'Authorization': `Bearer ${tok}`, 'x-vendor-phone': phoneNumber ?? '' },
+            })
+                .then(r => r.ok ? r.json() : null)
+                .then(data => {
+                    if (!data?.settings) return;
+                    const s = data.settings;
+                    setStoreDetails({
+                        storeName: s.storeName ?? '',
+                        vendorPhone: s.vendorPhone ?? '',
+                        streetArea: s.streetArea ?? '',
+                        city: s.city ?? 'Mumbai',
+                        state: s.state ?? 'Maharashtra',
+                        pinCode: s.pinCode ?? '400076',
+                        gstin: s.gstin ?? '',
+                        currency: s.currency ?? 'INR',
+                    });
+                })
+                .catch(() => { });
+        });
+    }, [user, phoneNumber]);
+
+    // Load online categories from `categories` collection
     useEffect(() => {
         if (!user) return;
         user.getIdToken().then(tok => {
@@ -183,6 +215,23 @@ export default function VendorSettings() {
                     if (!data?.categories) return;
                     const names: string[] = data.categories.map((c: { name: string }) => c.name);
                     setFirestoreCategories(names);
+                })
+                .catch(() => { });
+        });
+    }, [user, phoneNumber]);
+
+    // Load POS categories from `poscategories` collection (separate from online)
+    useEffect(() => {
+        if (!user) return;
+        user.getIdToken().then(tok => {
+            fetch('/api/vendor/categories?type=pos', {
+                headers: { 'Authorization': `Bearer ${tok}`, 'x-vendor-phone': phoneNumber ?? '' },
+            })
+                .then(r => r.ok ? r.json() : null)
+                .then(data => {
+                    if (!data?.categories) return;
+                    const names: string[] = data.categories.map((c: { name: string }) => c.name);
+                    setPosFirestoreCategories(names);
                 })
                 .catch(() => { });
         });
@@ -223,13 +272,26 @@ export default function VendorSettings() {
 
     const dropdownCategories = useMemo(() => {
         const base = isPOS ? POS_CATEGORY_ORDER : ONLINE_CATEGORY_ORDER;
-        const extras = [...firestoreCategories, ...customCategories].filter(c => !base.includes(c));
+        const fsCategories = isPOS ? posFirestoreCategories : firestoreCategories;
+        const extras = [...fsCategories, ...customCategories].filter(c => !base.includes(c));
         return [...base, ...extras.filter((c, i, arr) => arr.indexOf(c) === i)];
-    }, [isPOS, firestoreCategories, customCategories]);
+    }, [isPOS, firestoreCategories, posFirestoreCategories, customCategories]);
 
     if (!mounted) return null;
 
     // ─── Handlers ────────────────────────────────────────────────────────────
+
+    const saveStoreDetails = async () => {
+        if (!user) return;
+        setDetailsSaving(true);
+        try {
+            const idToken = await user.getIdToken();
+            await updateStoreDetails(storeDetails, idToken, phoneNumber ?? '');
+            toast.success('Store details saved');
+        } catch (err: unknown) {
+            toast.error(err instanceof Error ? err.message : 'Failed to save store details');
+        } finally { setDetailsSaving(false); }
+    };
 
     const saveGST = async () => {
         if (!user) return;
@@ -329,10 +391,11 @@ export default function VendorSettings() {
                 finalImageUrl = (await res.json()).secure_url;
             }
 
-            // Create new category in Firestore if typed
+            // Create new category in Firestore if typed (use poscategories for POS tab)
             if (invModal.showNewCategoryInput && invModal.newCategoryInput.trim()) {
                 const tok = await user!.getIdToken();
-                await fetch('/api/vendor/categories', {
+                const catUrl = isPOS ? '/api/vendor/categories?type=pos' : '/api/vendor/categories';
+                await fetch(catUrl, {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
@@ -420,7 +483,8 @@ export default function VendorSettings() {
             }
 
             const tok = await user!.getIdToken();
-            const res = await fetch('/api/vendor/categories', {
+            const catUrl = isPOS ? '/api/vendor/categories?type=pos' : '/api/vendor/categories';
+            const res = await fetch(catUrl, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -432,7 +496,11 @@ export default function VendorSettings() {
             if (!res.ok) throw new Error('Failed to create category');
             const name = newCatModal.name.trim();
             if (!customCategories.includes(name)) setCustomCategories(prev => [...prev, name]);
-            if (!firestoreCategories.includes(name)) setFirestoreCategories(prev => [...prev, name]);
+            if (isPOS) {
+                if (!posFirestoreCategories.includes(name)) setPosFirestoreCategories(prev => [...prev, name]);
+            } else {
+                if (!firestoreCategories.includes(name)) setFirestoreCategories(prev => [...prev, name]);
+            }
             toast.success(`Category "${name}" created`);
             setNewCatModal({ open: false, name: '', saving: false, imageFile: null, imagePreview: '' });
         } catch (e) {
@@ -587,6 +655,102 @@ export default function VendorSettings() {
                                         <Toggle checked={isStoreOpen} onChange={toggleStore} />
                                     </SettingRow>
                                 </div>
+                                {/* ── Store Details ── */}
+                                <div className="py-4 border-t border-gray-100">
+                                    <p className="text-[10px] font-bold text-gray-500 uppercase tracking-widest mb-4">Store Details</p>
+                                    <div className="space-y-3 mb-4">
+                                        <div>
+                                            <label className="block text-[12px] font-medium text-gray-700 mb-1">Store / Business Name</label>
+                                            <input
+                                                type="text"
+                                                value={storeDetails.storeName}
+                                                onChange={e => setStoreDetails(d => ({ ...d, storeName: e.target.value }))}
+                                                placeholder="e.g. Aromas IIMM"
+                                                className="w-full px-3.5 py-2.5 rounded-xl bg-gray-50 border border-gray-200 text-[13px] text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-indigo-400 transition-colors"
+                                            />
+                                        </div>
+                                        <div>
+                                            <label className="block text-[12px] font-medium text-gray-700 mb-1">Vendor Phone Number</label>
+                                            <input
+                                                type="tel"
+                                                value={storeDetails.vendorPhone}
+                                                onChange={e => setStoreDetails(d => ({ ...d, vendorPhone: e.target.value }))}
+                                                placeholder="+91 9000000000"
+                                                className="w-full px-3.5 py-2.5 rounded-xl bg-gray-50 border border-gray-200 text-[13px] text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-indigo-400 transition-colors"
+                                            />
+                                        </div>
+                                        <div>
+                                            <label className="block text-[12px] font-medium text-gray-700 mb-1">Street / Area</label>
+                                            <input
+                                                type="text"
+                                                value={storeDetails.streetArea}
+                                                onChange={e => setStoreDetails(d => ({ ...d, streetArea: e.target.value }))}
+                                                placeholder="e.g. IIM Mumbai Campus, Powai"
+                                                className="w-full px-3.5 py-2.5 rounded-xl bg-gray-50 border border-gray-200 text-[13px] text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-indigo-400 transition-colors"
+                                            />
+                                        </div>
+                                        <div className="grid grid-cols-3 gap-3">
+                                            <div>
+                                                <label className="block text-[12px] font-medium text-gray-700 mb-1">City</label>
+                                                <input
+                                                    type="text"
+                                                    value={storeDetails.city}
+                                                    onChange={e => setStoreDetails(d => ({ ...d, city: e.target.value }))}
+                                                    placeholder="Mumbai"
+                                                    className="w-full px-3.5 py-2.5 rounded-xl bg-gray-50 border border-gray-200 text-[13px] text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-indigo-400 transition-colors"
+                                                />
+                                            </div>
+                                            <div>
+                                                <label className="block text-[12px] font-medium text-gray-700 mb-1">State</label>
+                                                <input
+                                                    type="text"
+                                                    value={storeDetails.state}
+                                                    onChange={e => setStoreDetails(d => ({ ...d, state: e.target.value }))}
+                                                    placeholder="Maharashtra"
+                                                    className="w-full px-3.5 py-2.5 rounded-xl bg-gray-50 border border-gray-200 text-[13px] text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-indigo-400 transition-colors"
+                                                />
+                                            </div>
+                                            <div>
+                                                <label className="block text-[12px] font-medium text-gray-700 mb-1">PIN Code</label>
+                                                <input
+                                                    type="text"
+                                                    value={storeDetails.pinCode}
+                                                    onChange={e => setStoreDetails(d => ({ ...d, pinCode: e.target.value }))}
+                                                    placeholder="400076"
+                                                    className="w-full px-3.5 py-2.5 rounded-xl bg-gray-50 border border-gray-200 text-[13px] text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-indigo-400 transition-colors"
+                                                />
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <label className="block text-[12px] font-medium text-gray-700 mb-1">GSTIN</label>
+                                            <input
+                                                type="text"
+                                                value={storeDetails.gstin}
+                                                onChange={e => setStoreDetails(d => ({ ...d, gstin: e.target.value.toUpperCase() }))}
+                                                placeholder="e.g. 27AAOCA6957F1Z8"
+                                                className="w-full px-3.5 py-2.5 rounded-xl bg-gray-50 border border-gray-200 text-[13px] text-gray-900 font-mono placeholder:text-gray-400 focus:outline-none focus:border-indigo-400 transition-colors"
+                                            />
+                                        </div>
+                                        <div>
+                                            <label className="block text-[12px] font-medium text-gray-700 mb-1">Currency</label>
+                                            <input
+                                                type="text"
+                                                value={storeDetails.currency}
+                                                onChange={e => setStoreDetails(d => ({ ...d, currency: e.target.value.toUpperCase() }))}
+                                                placeholder="INR"
+                                                className="w-full px-3.5 py-2.5 rounded-xl bg-gray-50 border border-gray-200 text-[13px] text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-indigo-400 transition-colors"
+                                            />
+                                        </div>
+                                    </div>
+                                    <button
+                                        onClick={saveStoreDetails}
+                                        disabled={detailsSaving}
+                                        className="w-full bg-indigo-600 hover:bg-indigo-700 disabled:bg-indigo-300 text-white font-semibold py-2.5 rounded-xl text-[14px] transition-colors"
+                                    >
+                                        {detailsSaving ? 'Saving…' : 'Save Store Details'}
+                                    </button>
+                                </div>
+
                                 {/* ── Business Hours ── */}
                                 <div className="py-4 border-t border-gray-100">
                                     <p className="text-[10px] font-bold text-gray-500 uppercase tracking-widest mb-1">Business Hours</p>
