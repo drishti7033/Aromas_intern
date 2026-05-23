@@ -111,6 +111,21 @@ export async function PUT(req: NextRequest) {
         updates.gstPercentage = pct;
     }
 
+    // Business hours — "HH:MM" strings, e.g. "17:00" and "04:00"
+    const timeRegex = /^\d{2}:\d{2}$/;
+    if ('openingTime' in body) {
+        if (typeof body.openingTime !== 'string' || !timeRegex.test(body.openingTime)) {
+            return NextResponse.json({ error: 'openingTime must be "HH:MM".' }, { status: 422 });
+        }
+        updates.openingTime = body.openingTime;
+    }
+    if ('closingTime' in body) {
+        if (typeof body.closingTime !== 'string' || !timeRegex.test(body.closingTime)) {
+            return NextResponse.json({ error: 'closingTime must be "HH:MM".' }, { status: 422 });
+        }
+        updates.closingTime = body.closingTime;
+    }
+
     if (Object.keys(updates).length === 1) {
         return NextResponse.json({ error: 'No valid fields provided.' }, { status: 422 });
     }

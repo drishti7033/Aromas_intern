@@ -8,6 +8,7 @@ import PrinterSetupGuide from '@/components/vendor/PrinterSetupGuide';
 import { useAuth } from '@/contexts/AuthContext';
 import {
     listenToGSTSettings, updateGSTSettings,
+    updateBusinessHours,
     toggleProductAvailability, togglePosProductAvailability,
     addProduct, updateProduct, deleteProduct,
     addPosProduct, updatePosProduct, deletePosProduct,
@@ -132,7 +133,7 @@ function SettingRow({ label, description, children }: {
 // ─── Main component ────────────────────────────────────────────────────────────
 
 export default function VendorSettings() {
-    const { isStoreOpen, toggleStore, products, posProducts } = useVendor();
+    const { isStoreOpen, toggleStore, products, posProducts, businessHours } = useVendor();
     const { user, phoneNumber } = useAuth();
     const { theme, setTheme } = useTheme();
     const [mounted, setMounted] = useState(false);
@@ -142,6 +143,15 @@ export default function VendorSettings() {
 
     const [gst, setGst] = useState<GSTSettings>({ gstEnabled: false, gstType: 'included', gstPercentage: 5 });
     const [gstSaving, setGstSaving] = useState(false);
+
+    // Business hours — seeded from VendorContext (real-time from Firestore)
+    const [openingTime, setOpeningTime] = useState(businessHours.openingTime);
+    const [closingTime, setClosingTime] = useState(businessHours.closingTime);
+    const [hoursSaving, setHoursSaving] = useState(false);
+
+    // Keep local state in sync when Firestore value changes
+    useEffect(() => { setOpeningTime(businessHours.openingTime); }, [businessHours.openingTime]);
+    useEffect(() => { setClosingTime(businessHours.closingTime); }, [businessHours.closingTime]);
 
     // Inventory state
     const [inventoryTab, setInventoryTab] = useState<'online' | 'pos'>('online');
@@ -231,6 +241,18 @@ export default function VendorSettings() {
         } catch (err: unknown) {
             toast.error(err instanceof Error ? err.message : 'Failed to save GST settings');
         } finally { setGstSaving(false); }
+    };
+
+    const saveBusinessHours = async () => {
+        if (!user) return;
+        setHoursSaving(true);
+        try {
+            const idToken = await user.getIdToken();
+            await updateBusinessHours({ openingTime, closingTime }, idToken, phoneNumber ?? '');
+            toast.success('Business hours saved');
+        } catch (err: unknown) {
+            toast.error(err instanceof Error ? err.message : 'Failed to save business hours');
+        } finally { setHoursSaving(false); }
     };
 
     const handleToggle = async (productId: string, currentlyAvailable: boolean) => {
@@ -548,7 +570,7 @@ export default function VendorSettings() {
                             <Activity size={11} className="text-emerald-500" />
                             <span>v2.4.0</span>
                         </div>
-                        <p className="text-[10px] text-gray-300 mt-1">IIM Mumbai Campus</p>
+                        <p className="text-[10px] text-gray-300 mt-1">IIT Bombay Campus</p>
                     </div>
                 </div>
 
@@ -565,24 +587,56 @@ export default function VendorSettings() {
                                         <Toggle checked={isStoreOpen} onChange={toggleStore} />
                                     </SettingRow>
                                 </div>
-                                <div className="py-4">
-                                    <p className="text-[10px] font-bold text-gray-500 uppercase tracking-widest mb-4">Scheduling</p>
-                                    <div className="grid grid-cols-2 gap-3">
-                                        <button className="flex items-center gap-3 p-4 rounded-xl border border-gray-100 hover:border-gray-200 hover:bg-gray-50 transition-colors text-left group">
-                                            <Clock size={16} className="text-gray-400 group-hover:text-gray-600 transition-colors" />
-                                            <div>
-                                                <p className="text-[13px] font-semibold text-gray-900">Auto-closing</p>
-                                                <p className="text-[11px] text-gray-400 mt-0.5">Schedule closing time</p>
-                                            </div>
-                                        </button>
-                                        <button className="flex items-center gap-3 p-4 rounded-xl border border-gray-100 hover:border-gray-200 hover:bg-gray-50 transition-colors text-left group">
-                                            <Timer size={16} className="text-gray-400 group-hover:text-gray-600 transition-colors" />
-                                            <div>
-                                                <p className="text-[13px] font-semibold text-gray-900">Prep time</p>
-                                                <p className="text-[11px] text-gray-400 mt-0.5">Set default prep duration</p>
-                                            </div>
-                                        </button>
+                                {/* ── Business Hours ── */}
+                                <div className="py-4 border-t border-gray-100">
+                                    <p className="text-[10px] font-bold text-gray-500 uppercase tracking-widest mb-1">Business Hours</p>
+                                    <p className="text-[11px] text-gray-400 mb-4">
+                                        Defines your sales day window. Analytics, reports and POS print will use these times.
+                                        Set closing after midnight for night shifts (e.g. 17:00 → 04:00).
+                                    </p>
+                                    <div className="grid grid-cols-2 gap-4 mb-4">
+                                        <div>
+                                            <label className="block text-[12px] font-medium text-gray-700 mb-1.5">
+                                                <Clock size={11} className="inline mr-1 text-gray-400" />
+                                                Opening Time
+                                            </label>
+                                            <input
+                                                type="time"
+                                                value={openingTime}
+                                                onChange={e => setOpeningTime(e.target.value)}
+                                                className="w-full px-3 py-2.5 rounded-xl bg-gray-50 border border-gray-200 text-[13px] text-gray-900 focus:outline-none focus:border-indigo-400 transition-colors"
+                                            />
+                                        </div>
+                                        <div>
+                                            <label className="block text-[12px] font-medium text-gray-700 mb-1.5">
+                                                <Timer size={11} className="inline mr-1 text-gray-400" />
+                                                Closing Time
+                                            </label>
+                                            <input
+                                                type="time"
+                                                value={closingTime}
+                                                onChange={e => setClosingTime(e.target.value)}
+                                                className="w-full px-3 py-2.5 rounded-xl bg-gray-50 border border-gray-200 text-[13px] text-gray-900 focus:outline-none focus:border-indigo-400 transition-colors"
+                                            />
+                                            {closingTime < openingTime && (
+                                                <p className="text-[10px] text-indigo-500 mt-1">
+                                                    ✓ Closes next day (crosses midnight)
+                                                </p>
+                                            )}
+                                        </div>
                                     </div>
+                                    <div className="bg-indigo-50 rounded-xl p-3 mb-4 text-[11px] text-indigo-700">
+                                        Business day: <span className="font-semibold">{openingTime}</span> today →{' '}
+                                        <span className="font-semibold">{closingTime}</span>{' '}
+                                        {closingTime < openingTime ? 'next day' : 'same day'}
+                                    </div>
+                                    <button
+                                        onClick={saveBusinessHours}
+                                        disabled={hoursSaving}
+                                        className="w-full bg-indigo-600 hover:bg-indigo-700 disabled:bg-indigo-300 text-white font-semibold py-2.5 rounded-xl text-[14px] transition-colors"
+                                    >
+                                        {hoursSaving ? 'Saving…' : 'Save Business Hours'}
+                                    </button>
                                 </div>
                             </div>
                         )}

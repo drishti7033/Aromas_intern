@@ -10,6 +10,8 @@ import {
     listenToPosProducts,
     updateOrderStatus,
     listenToSettlementLock,
+    listenToBusinessHours,
+    type BusinessHours,
 } from '@/lib/vendor';
 import { Order, Product, Settlement } from '@/types';
 import toast from 'react-hot-toast';
@@ -33,6 +35,8 @@ interface VendorContextValue {
     settlementLocked: boolean;
     isOnlineOrdersLocked: boolean;
     refreshSettlement: () => Promise<void>;
+    // Business hours
+    businessHours: BusinessHours;
 }
 
 const VendorContext = createContext<VendorContextValue | null>(null);
@@ -48,6 +52,9 @@ export function VendorProvider({ children }: { children: React.ReactNode }) {
     // Settlement — fetched via API (avoids Firestore client permission issues)
     const [currentSettlement, setCurrentSettlement] = useState<Settlement | null>(null);
     const [settlementLocked, setSettlementLocked] = useState(false);
+
+    // Business hours
+    const [businessHours, setBusinessHours] = useState<BusinessHours>({ openingTime: '17:00', closingTime: '04:00' });
 
     // isOnlineOrdersLocked is driven by the real-time settlementLocked field on storeSettings
     const isOnlineOrdersLocked = settlementLocked;
@@ -130,6 +137,7 @@ export function VendorProvider({ children }: { children: React.ReactNode }) {
         const unsubStore = listenToStoreStatus((isOpen) => setIsStoreOpen(isOpen));
         const unsubProducts = listenToProducts((data) => setProducts(data));
         const unsubPosProducts = listenToPosProducts((data) => setPosProducts(data));
+        const unsubBusinessHours = listenToBusinessHours((hours) => setBusinessHours(hours));
 
         // settlementLocked lives in settings/storeSettings — vendor already has access to this doc
         const unsubSettlementLock = listenToSettlementLock((locked) => {
@@ -216,6 +224,7 @@ export function VendorProvider({ children }: { children: React.ReactNode }) {
             unsubPosProducts();
             unsubOrders();
             unsubSettlementLock();
+            unsubBusinessHours();
         };
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [user, initialLoad]);
@@ -264,6 +273,7 @@ export function VendorProvider({ children }: { children: React.ReactNode }) {
             settlementLocked,
             isOnlineOrdersLocked,
             refreshSettlement,
+            businessHours,
         }}>
             {children}
             <audio preload="auto" src={AUDIO_NEW_ORDER} className="hidden" />

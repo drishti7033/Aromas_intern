@@ -98,7 +98,7 @@ export async function POST(req: NextRequest) {
         }
 
         const { error } = await resend.emails.send({
-            from: 'ByteBiz <noreply@aroma.in>',
+            from: 'ByteBiz <noreply@aromadhaba.in>',
             to: email,
             subject: subject || 'Sales Report · aromas',
             html,

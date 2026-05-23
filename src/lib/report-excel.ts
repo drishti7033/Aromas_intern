@@ -164,7 +164,7 @@ export async function buildReportWorkbook(
     // Title
     txSheet.mergeCells('A1:J1');
     const title1 = txSheet.getCell('A1');
-    title1.value = `aromas · Transaction Report · ${meta.dateLabel}`;
+    title1.value = `aromadhaba · Transaction Report · ${meta.dateLabel}`;
     title1.font  = { bold: true, size: 14, color: { argb: INDIGO } };
     title1.alignment = { horizontal: 'center', vertical: 'middle' };
     txSheet.getRow(1).height = 28;
@@ -229,7 +229,7 @@ export async function buildReportWorkbook(
 
     itemSheet.mergeCells('A1:F1');
     const title2 = itemSheet.getCell('A1');
-    title2.value = `aromas · Item Sales Summary · ${meta.dateLabel}`;
+    title2.value = `aromadhaba · Item Sales Summary · ${meta.dateLabel}`;
     title2.font  = { bold: true, size: 14, color: { argb: INDIGO } };
     title2.alignment = { horizontal: 'center', vertical: 'middle' };
     itemSheet.getRow(1).height = 28;
@@ -273,4 +273,138 @@ export async function buildReportWorkbook(
 
     const buffer = await wb.xlsx.writeBuffer();
     return Buffer.from(buffer);
+}
+
+// ─── 3-Tab workbook: Online | POS | Combined ──────────────────────────────────
+
+type OrderSource = 'online' | 'pos' | 'combined';
+
+function filterBySource(rows: OrderRow[], source: OrderSource): OrderRow[] {
+    if (source === 'online') return rows.filter(r => r.type !== 'POS');
+    if (source === 'pos') return rows.filter(r => r.type === 'POS');
+    return rows;
+}
+
+async function addTransactionSheet(
+    wb: ExcelJS.Workbook,
+    rows: OrderRow[],
+    rawDocs: DocumentData[],
+    source: OrderSource,
+    meta: { dateLabel: string; period: string },
+) {
+    const filteredRows = filterBySource(rows, source);
+    const filteredDocs = source === 'combined'
+        ? rawDocs
+        : rawDocs.filter(d => source === 'pos' ? d.orderType === 'pos' : d.orderType !== 'pos');
+
+    const sheetName = source === 'online' ? 'Online Orders'
+        : source === 'pos' ? 'POS Orders' : 'Combined';
+
+    const sheet = wb.addWorksheet(sheetName, {
+        pageSetup: { paperSize: 9, orientation: 'landscape' },
+    });
+
+    // Title
+    const sourceLabel = source === 'online' ? 'Online' : source === 'pos' ? 'POS / Walk-in' : 'All Orders';
+    sheet.mergeCells('A1:J1');
+    const title = sheet.getCell('A1');
+    title.value = `${sourceLabel} · Transaction Report · ${meta.dateLabel}`;
+    title.font  = { bold: true, size: 14, color: { argb: INDIGO } };
+    title.alignment = { horizontal: 'center', vertical: 'middle' };
+    sheet.getRow(1).height = 28;
+
+    sheet.mergeCells('A2:J2');
+    const sub = sheet.getCell('A2');
+    sub.value = `Period: ${meta.period}  ·  Generated: ${new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })}`;
+    sub.font  = { italic: true, size: 10, color: { argb: 'FF6B7280' } };
+    sub.alignment = { horizontal: 'center' };
+    sheet.getRow(2).height = 16;
+    sheet.addRow([]);
+
+    sheet.columns = [
+        { key: 'id',            width: 24 },
+        { key: 'token',         width: 8  },
+        { key: 'date',          width: 12 },
+        { key: 'time',          width: 10 },
+        { key: 'customer',      width: 22 },
+        { key: 'type',          width: 10 },
+        { key: 'items',         width: 52 },
+        { key: 'revenue',       width: 14 },
+        { key: 'paymentStatus', width: 14 },
+        { key: 'status',        width: 14 },
+    ];
+
+    const headerRow = sheet.addRow([
+        'Order ID', 'Token', 'Date', 'Time', 'Customer', 'Type', 'Items', 'Revenue (₹)', 'Payment', 'Status',
+    ]);
+    styleHeader(headerRow);
+
+    let totalRevenue = 0;
+    filteredRows.forEach((row, i) => {
+        const r = sheet.addRow([
+            row.id, row.token, row.date, row.time,
+            row.customer, row.type, row.items,
+            row.revenue, row.paymentStatus, row.status,
+        ]);
+        styleDataRow(r, i % 2 === 0);
+        if (row.status !== 'Cancelled') totalRevenue += row.revenue;
+        r.getCell(8).numFmt = '₹#,##0.00';
+        r.getCell(8).alignment = { horizontal: 'right' };
+    });
+
+    // Totals
+    const totalRow = sheet.addRow(['', '', '', '', `${filteredRows.length} orders`, '', '', totalRevenue, '', '']);
+    styleTotals(totalRow);
+    totalRow.getCell(8).numFmt = '₹#,##0.00';
+    totalRow.getCell(8).alignment = { horizontal: 'right' };
+
+    // Item summary below totals (2 blank rows gap)
+    sheet.addRow([]);
+    sheet.addRow([]);
+    const itemSummaryHeader = sheet.addRow(['Item Summary', '', '', '', '', '', '', '', '', '']);
+    itemSummaryHeader.getCell(1).font = { bold: true, size: 12, color: { argb: INDIGO } };
+
+    const itemRows = buildItemRows(filteredRows, filteredDocs);
+    const ihRow = sheet.addRow(['#', 'Item Name', 'Qty Sold', 'Revenue (₹)', 'Avg Price (₹)', 'In Orders', '', '', '', '']);
+    styleHeader(ihRow);
+
+    let itemTotalQty = 0, itemTotalRev = 0;
+    itemRows.forEach((item, i) => {
+        const r = sheet.addRow([i + 1, item.name, item.qty, item.revenue, item.avgPrice, item.orders, '', '', '', '']);
+        styleDataRow(r, i % 2 === 0);
+        r.getCell(4).numFmt = '₹#,##0.00';
+        r.getCell(5).numFmt = '₹#,##0.00';
+        itemTotalQty += item.qty;
+        itemTotalRev += item.revenue;
+    });
+
+    const iTotals = sheet.addRow(['', 'TOTAL', itemTotalQty, itemTotalRev, '', '', '', '', '', '']);
+    styleTotals(iTotals);
+    iTotals.getCell(4).numFmt = '₹#,##0.00';
+
+    sheet.views = [{ state: 'frozen', ySplit: 4, xSplit: 0 }];
+    sheet.autoFilter = { from: 'A4', to: 'J4' };
+}
+
+/**
+ * Build a 3-tab workbook: Online Orders | POS Orders | Combined
+ * Each tab has a transaction list + item summary section.
+ */
+export async function buildMultiTabReport(
+    orderRows: OrderRow[],
+    rawDocs: DocumentData[],
+    meta: { dateLabel: string; period: string },
+): Promise<ArrayBuffer> {
+    const wb = new ExcelJS.Workbook();
+    wb.creator = 'ByteBiz';
+    wb.created = new Date();
+    wb.properties.date1904 = false;
+
+    await addTransactionSheet(wb, orderRows, rawDocs, 'online', meta);
+    await addTransactionSheet(wb, orderRows, rawDocs, 'pos', meta);
+    await addTransactionSheet(wb, orderRows, rawDocs, 'combined', meta);
+
+    const raw = await wb.xlsx.writeBuffer();
+    const uint8 = raw instanceof Uint8Array ? raw : new Uint8Array(raw);
+    return uint8.buffer;
 }

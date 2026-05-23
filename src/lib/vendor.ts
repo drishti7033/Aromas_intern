@@ -134,6 +134,48 @@ export async function updateGSTSettings(settings: GSTSettings, idToken: string, 
     }
 }
 
+// ─── Business Hours ───────────────────────────────────────────────────────────
+
+export interface BusinessHours {
+    openingTime: string; // "HH:MM"
+    closingTime: string; // "HH:MM"
+}
+
+const DEFAULT_BUSINESS_HOURS: BusinessHours = { openingTime: '17:00', closingTime: '04:00' };
+
+export function listenToBusinessHours(callback: (hours: BusinessHours) => void) {
+    const docRef = doc(db, 'settings', 'storeSettings');
+    return onSnapshot(docRef, (snap) => {
+        if (snap.exists()) {
+            const d = snap.data();
+            callback({
+                openingTime: typeof d.openingTime === 'string' ? d.openingTime : DEFAULT_BUSINESS_HOURS.openingTime,
+                closingTime: typeof d.closingTime === 'string' ? d.closingTime : DEFAULT_BUSINESS_HOURS.closingTime,
+            });
+        } else {
+            callback(DEFAULT_BUSINESS_HOURS);
+        }
+    }, (error) => {
+        logger.error('[listenToBusinessHours] snapshot error:', error.code, error.message);
+    });
+}
+
+export async function updateBusinessHours(hours: BusinessHours, idToken: string, phone: string): Promise<void> {
+    const res = await fetch('/api/settings', {
+        method: 'PUT',
+        headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${idToken}`,
+            'x-vendor-phone': phone,
+        },
+        body: JSON.stringify({ openingTime: hours.openingTime, closingTime: hours.closingTime }),
+    });
+    if (!res.ok) {
+        const err = await res.json().catch(() => ({ error: res.statusText }));
+        throw new Error(err.error ?? 'Failed to update business hours');
+    }
+}
+
 export async function toggleStoreStatus(isOpen: boolean, idToken: string, phone: string): Promise<void> {
     const res = await fetch('/api/settings', {
         method: 'PUT',

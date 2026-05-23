@@ -11,18 +11,24 @@ import {
     Download, Mail, Printer, AlertCircle, ChevronRight,
     Package, Loader2, TrendingUp, ShoppingBag, Ban, BarChart3,
     IndianRupee, CheckCircle2, Clock, X as XIcon, RefreshCw,
+    Wifi, WifiOff, LayoutGrid,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { getCurrentBusinessDayBounds, businessDayLabel, getCurrentBusinessDayDate } from '@/lib/businessDay';
+import { buildMultiTabReport, docToOrderRow, OrderRow } from '@/lib/report-excel';
 
 type RangeKey = 'today' | '7d' | '30d' | 'custom';
+type SourceFilter = 'all' | 'online' | 'pos';
 
 const REVENUE_STATUSES = new Set([
     'Placed', 'Pending', 'Preparing', 'Dispatched', 'Delivered', 'Completed', 'Paid',
 ]);
 
-function buildRangeStart(range: RangeKey, customFrom: string): Date {
+function buildRangeStart(range: RangeKey, customFrom: string, openingTime: string, closingTime: string): Date {
     const now = new Date();
-    if (range === 'today') { const d = new Date(); d.setHours(0, 0, 0, 0); return d; }
+    if (range === 'today') {
+        return getCurrentBusinessDayBounds(openingTime, closingTime).start;
+    }
     if (range === '7d') return new Date(now.getTime() - 6 * 86400000);
     if (range === '30d') return new Date(now.getTime() - 29 * 86400000);
     return customFrom ? new Date(customFrom) : new Date(now.getTime() - 6 * 86400000);
@@ -71,15 +77,19 @@ const SETTLEMENT_STATUS: Record<string, { label: string; cls: string; icon: Reac
 };
 
 export default function VendorAnalytics() {
-    const { orders } = useVendor();
+    const { orders, businessHours } = useVendor();
     const { user, phoneNumber } = useAuth();
+    const { openingTime, closingTime } = businessHours;
 
-    const [range, setRange] = useState<RangeKey>('7d');
+    const [range, setRange] = useState<RangeKey>('today');
     const [customFrom, setCustomFrom] = useState('');
     const [customTo, setCustomTo] = useState('');
+    const [sourceFilter, setSourceFilter] = useState<SourceFilter>('all');
     const [chartMode, setChartMode] = useState<'revenue' | 'orders'>('revenue');
     const [emailSending, setEmailSending] = useState(false);
+    const [excelExporting, setExcelExporting] = useState(false);
     const [posPrinting, setPosPrinting] = useState(false);
+    const [printModalOpen, setPrintModalOpen] = useState(false);
     const [orderLogOpen, setOrderLogOpen] = useState(false);
     const [orderLogPage, setOrderLogPage] = useState(1);
     const ORDER_LOG_PAGE_SIZE = 25;
@@ -107,22 +117,32 @@ export default function VendorAnalytics() {
 
     useEffect(() => { fetchSettlements(); }, [fetchSettlements]);
 
-    // ── Filtering ─────────────────────────────────────────────────────
+    // ── Date range ────────────────────────────────────────────────────
     const { from, to } = useMemo(() => {
-        const from = buildRangeStart(range, customFrom);
-        const to = range === 'custom' && customTo
-            ? (() => { const d = new Date(customTo); d.setHours(23, 59, 59, 999); return d; })()
-            : new Date();
+        const from = buildRangeStart(range, customFrom, openingTime, closingTime);
+        let to: Date;
+        if (range === 'today') {
+            // End of the current business day (closing time), or now if still open
+            const bdEnd = getCurrentBusinessDayBounds(openingTime, closingTime).end;
+            to = bdEnd < new Date() ? bdEnd : new Date();
+        } else if (range === 'custom' && customTo) {
+            const d = new Date(customTo); d.setHours(23, 59, 59, 999); to = d;
+        } else {
+            to = new Date();
+        }
         return { from, to };
-    }, [range, customFrom, customTo]);
+    }, [range, customFrom, customTo, openingTime, closingTime]);
 
-    const filteredOrders = useMemo(() =>
-        orders.filter(o => {
+    // ── Source + date filtering ───────────────────────────────────────
+    const filteredOrders = useMemo(() => {
+        return orders.filter(o => {
             const d = new Date(o.orderDate);
-            return d >= from && d <= to;
-        }),
-        [orders, from, to]
-    );
+            if (d < from || d > to) return false;
+            if (sourceFilter === 'online') return o.orderType !== 'pos';
+            if (sourceFilter === 'pos') return o.orderType === 'pos';
+            return true;
+        });
+    }, [orders, from, to, sourceFilter]);
 
     const revenueOrders = useMemo(() =>
         filteredOrders.filter(o => REVENUE_STATUSES.has(o.status)),
@@ -148,15 +168,34 @@ export default function VendorAnalytics() {
     // ── Revenue / Orders Chart ────────────────────────────────────────
     const trendData = useMemo(() => {
         if (range === 'today') {
-            const hours = Array.from({ length: 24 }, (_, i) => ({
-                label: `${i}:00`, revenue: 0, orders: 0,
+            // Build hourly buckets spanning the business day window (handles midnight crossover)
+            const [openH] = openingTime.split(':').map(Number);
+            const [closeH] = closingTime.split(':').map(Number);
+            const crossesMid = closeH < openH;
+
+            const bucketHours: number[] = [];
+            let h = openH;
+            while (true) {
+                bucketHours.push(h % 24);
+                if (h % 24 === closeH) break;
+                h++;
+                if (bucketHours.length > 24) break; // safety
+            }
+
+            const hours = bucketHours.map(h => ({
+                label: `${String(h).padStart(2, '0')}:00`,
+                hour: h,
+                revenue: 0,
+                orders: 0,
             }));
+            void crossesMid;
+
             revenueOrders.forEach(o => {
-                const h = new Date(o.orderDate).getHours();
-                hours[h].revenue += o.grandTotal || 0;
-                hours[h].orders++;
+                const oh = new Date(o.orderDate).getHours();
+                const bucket = hours.find(b => b.hour === oh);
+                if (bucket) { bucket.revenue += o.grandTotal || 0; bucket.orders++; }
             });
-            return hours.filter((_, i) => i >= 7 && i <= 23);
+            return hours.map(({ label, revenue, orders }) => ({ label, revenue, orders }));
         }
 
         const days = Math.max(1, Math.ceil((to.getTime() - from.getTime()) / 86400000) + 1);
@@ -175,20 +214,31 @@ export default function VendorAnalytics() {
             if (bucket) { bucket.revenue += o.grandTotal || 0; bucket.orders++; }
         });
         return data;
-    }, [revenueOrders, range, from, to]);
+    }, [revenueOrders, range, from, to, openingTime, closingTime]);
 
     // ── Peak Hours ────────────────────────────────────────────────────
     const peakData = useMemo(() => {
-        const hours = Array.from({ length: 24 }, (_, i) => ({
-            hour: `${String(i).padStart(2, '0')}:00`, orders: 0,
+        const [openH] = openingTime.split(':').map(Number);
+        const [closeH] = closingTime.split(':').map(Number);
+        const bucketHours: number[] = [];
+        let h = openH;
+        while (true) {
+            bucketHours.push(h % 24);
+            if (h % 24 === closeH) break;
+            h++;
+            if (bucketHours.length > 24) break;
+        }
+        const hours = bucketHours.map(h => ({
+            hour: `${String(h).padStart(2, '0')}:00`, orders: 0,
         }));
         revenueOrders.forEach(o => {
-            hours[new Date(o.orderDate).getHours()].orders++;
+            const oh = new Date(o.orderDate).getHours();
+            const bucket = hours.find(b => b.hour === `${String(oh).padStart(2, '0')}:00`);
+            if (bucket) bucket.orders++;
         });
-        const relevant = hours.filter((_, i) => i >= 7 && i <= 23);
-        const max = Math.max(...relevant.map(h => h.orders), 1);
-        return relevant.map(h => ({ ...h, pct: Math.round((h.orders / max) * 100) }));
-    }, [revenueOrders]);
+        const max = Math.max(...hours.map(h => h.orders), 1);
+        return hours.map(h => ({ ...h, pct: Math.round((h.orders / max) * 100) }));
+    }, [revenueOrders, openingTime, closingTime]);
 
     // ── Top Items ─────────────────────────────────────────────────────
     const topItemsData = useMemo(() => {
@@ -267,15 +317,135 @@ export default function VendorAnalytics() {
             : range === '30d' ? '30days'
                 : `${customFrom}_${customTo}`;
 
+    const rangeLabel = range === 'today'
+        ? `Business Day · ${getCurrentBusinessDayDate(openingTime, closingTime).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', timeZone: 'Asia/Kolkata' })}`
+        : range === '7d' ? 'Last 7 days'
+            : range === '30d' ? 'Last 30 days'
+                : 'Custom range';
+
     const exportOrders = useCallback(() => {
         triggerDownload(ordersCSV(), `orders-${rangeTag}-${new Date().toLocaleDateString('en-CA')}.csv`);
-        toast.success('Orders report downloaded');
+        toast.success('Orders CSV downloaded');
     }, [ordersCSV, rangeTag]);
 
     const exportItems = useCallback(() => {
         triggerDownload(itemsCSV(), `items-${rangeTag}-${new Date().toLocaleDateString('en-CA')}.csv`);
-        toast.success('Item report downloaded');
+        toast.success('Item CSV downloaded');
     }, [itemsCSV, rangeTag]);
+
+    // ── Excel export (3 tabs: Online | POS | Combined) ────────────────
+    const exportExcel = useCallback(async () => {
+        setExcelExporting(true);
+        try {
+            // Convert ALL orders in range (ignoring source filter) so all 3 tabs are complete
+            const allRangeOrders = orders.filter(o => {
+                const d = new Date(o.orderDate);
+                return d >= from && d <= to;
+            });
+            const orderRows: OrderRow[] = allRangeOrders.map(o => ({
+                id: o.id,
+                token: o.orderToken || o.id.slice(0, 6).toUpperCase(),
+                date: new Date(o.orderDate).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata' }),
+                time: new Date(o.orderDate).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Kolkata' }),
+                customer: o.deliveryAddress?.name || o.customerPhone || 'Walk-in',
+                type: o.orderType === 'pos' ? 'POS' : 'Online',
+                items: o.items.map(i => `${i.name} ×${i.quantity}`).join(' | '),
+                revenue: o.grandTotal || 0,
+                paymentStatus: (o as unknown as Record<string, unknown>).payment_status as string || 'cash',
+                status: o.status || '—',
+            }));
+
+            const bdLabel = range === 'today'
+                ? businessDayLabel(getCurrentBusinessDayDate(openingTime, closingTime), openingTime, closingTime)
+                : rangeLabel;
+            const period = `${from.toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })} – ${to.toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })}`;
+
+            // buildMultiTabReport needs raw Firestore docs for item aggregation;
+            // we pass order data shaped as DocumentData (compatible fields)
+            const rawDocs = allRangeOrders.map(o => ({
+                orderType: o.orderType,
+                status: o.status,
+                items: o.items,
+                grandTotal: o.grandTotal,
+            }));
+
+            const buffer = await buildMultiTabReport(orderRows, rawDocs, { dateLabel: bdLabel, period });
+            const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `sales-${rangeTag}-${new Date().toLocaleDateString('en-CA')}.xlsx`;
+            document.body.appendChild(a); a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            toast.success('Excel downloaded (3 tabs: Online · POS · Combined)');
+        } catch (e) {
+            console.error(e);
+            toast.error('Excel export failed');
+        } finally {
+            setExcelExporting(false);
+        }
+    }, [orders, from, to, range, rangeTag, openingTime, closingTime]);
+
+    // ── Print summary (browser window) ───────────────────────────────
+    const printSummary = useCallback((source: 'online' | 'pos' | 'combined') => {
+        const sourceOrders = filteredOrders.filter(o => {
+            if (source === 'online') return o.orderType !== 'pos';
+            if (source === 'pos') return o.orderType === 'pos';
+            return true;
+        });
+        const revOrders = sourceOrders.filter(o => REVENUE_STATUSES.has(o.status));
+        const revenue = revOrders.reduce((s, o) => s + (o.grandTotal || 0), 0);
+        const cancelled = sourceOrders.filter(o => o.status === 'Cancelled').length;
+
+        const itemMap = new Map<string, { qty: number; revenue: number }>();
+        revOrders.forEach(o => o.items.forEach(i => {
+            const ex = itemMap.get(i.name) || { qty: 0, revenue: 0 };
+            itemMap.set(i.name, { qty: ex.qty + i.quantity, revenue: ex.revenue + i.price * i.quantity });
+        }));
+        const topItems = [...itemMap.entries()]
+            .map(([name, d]) => ({ name, ...d }))
+            .sort((a, b) => b.qty - a.qty)
+            .slice(0, 10);
+
+        const sourceLabel = source === 'online' ? 'Online Orders'
+            : source === 'pos' ? 'POS / Walk-in Orders' : 'All Orders (Combined)';
+
+        const bdLabel = range === 'today'
+            ? businessDayLabel(getCurrentBusinessDayDate(openingTime, closingTime), openingTime, closingTime)
+            : `${range === '7d' ? 'Last 7 days' : range === '30d' ? 'Last 30 days' : 'Custom range'} (${from.toLocaleDateString('en-IN')} – ${to.toLocaleDateString('en-IN')})`;
+
+        const html = `<!DOCTYPE html><html><head><title>Sales Report</title>
+<style>
+  body { font-family: Arial, sans-serif; font-size: 13px; padding: 24px; max-width: 480px; margin: auto; }
+  h1 { font-size: 18px; margin: 0 0 2px; } h2 { font-size: 13px; color: #6B7280; font-weight: normal; margin: 0 0 16px; }
+  .kpi { display: flex; gap: 16px; margin-bottom: 16px; }
+  .kpi-box { flex: 1; border: 1px solid #E5E7EB; border-radius: 8px; padding: 10px; text-align: center; }
+  .kpi-val { font-size: 22px; font-weight: bold; } .kpi-lbl { font-size: 10px; color: #9CA3AF; text-transform: uppercase; }
+  table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+  th { font-size: 10px; text-transform: uppercase; color: #6B7280; text-align: left; padding: 6px 4px; border-bottom: 1px solid #E5E7EB; }
+  td { padding: 6px 4px; font-size: 12px; border-bottom: 1px solid #F3F4F6; }
+  .footer { margin-top: 20px; font-size: 10px; color: #9CA3AF; }
+  @media print { body { padding: 0; } }
+</style></head><body>
+<h1>${sourceLabel}</h1>
+<h2>${bdLabel}</h2>
+<div class="kpi">
+  <div class="kpi-box"><div class="kpi-val">₹${revenue.toLocaleString('en-IN')}</div><div class="kpi-lbl">Revenue</div></div>
+  <div class="kpi-box"><div class="kpi-val">${revOrders.length}</div><div class="kpi-lbl">Orders</div></div>
+  <div class="kpi-box"><div class="kpi-val">${cancelled}</div><div class="kpi-lbl">Cancelled</div></div>
+</div>
+<table><thead><tr><th>#</th><th>Item</th><th>Qty</th><th>Revenue</th></tr></thead><tbody>
+${topItems.map((item, i) => `<tr><td>${i + 1}</td><td>${item.name}</td><td>×${item.qty}</td><td>₹${item.revenue.toLocaleString('en-IN')}</td></tr>`).join('')}
+</tbody></table>
+<div class="footer">Printed: ${new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })} · H2 Canteen</div>
+<script>window.onload = () => { window.print(); }</script>
+</body></html>`;
+
+        const w = window.open('', '_blank', 'width=520,height=700');
+        if (w) { w.document.write(html); w.document.close(); }
+        setPrintModalOpen(false);
+    }, [filteredOrders, range, from, to, openingTime, closingTime]);
 
     const sendEmail = useCallback(async () => {
         const email = typeof window !== 'undefined' ? localStorage.getItem('vendorEmail') : null;
@@ -292,7 +462,7 @@ export default function VendorAnalytics() {
                     ordersCSV: ordersCSV(),
                     itemsCSV: itemsCSV(),
                     filename: `sales-report-${new Date().toLocaleDateString('en-CA')}.csv`,
-                    subject: `Sales Report — ${rangeLabel} · aromas`,
+                    subject: `Sales Report — ${rangeLabel} · aromadhaba`,
                     summary: {
                         revenue: metrics.revenue,
                         orders: metrics.count,
@@ -311,15 +481,7 @@ export default function VendorAnalytics() {
         }
     }, [ordersCSV, itemsCSV, metrics, range]);
 
-    // ── Range Label ───────────────────────────────────────────────────
-    const rangeLabel = range === 'today' ? 'Today'
-        : range === '7d' ? 'Last 7 days'
-            : range === '30d' ? 'Last 30 days'
-                : 'Custom range';
-
     const xAxisInterval = range === '30d' ? 4 : range === 'today' ? 2 : 'preserveStartEnd';
-
-    const handlePrint = () => window.print();
 
     const printToPOS = useCallback(async () => {
         setPosPrinting(true);
@@ -407,24 +569,34 @@ export default function VendorAnalytics() {
                     </div>
 
                     {/* Actions */}
-                    <div className="flex items-center gap-2 shrink-0">
+                    <div className="flex items-center gap-2 shrink-0 flex-wrap">
                         <button
-                            onClick={exportOrders}
-                            className="flex items-center gap-1.5 px-3 py-1.5 bg-white border border-gray-200 text-gray-700 rounded-lg text-[12px] font-semibold hover:border-indigo-300 hover:text-indigo-600 transition-colors"
+                            onClick={exportExcel}
+                            disabled={excelExporting}
+                            className="flex items-center gap-1.5 px-3 py-1.5 bg-white border border-gray-200 text-gray-700 rounded-lg text-[12px] font-semibold hover:border-indigo-300 hover:text-indigo-600 transition-colors disabled:opacity-60"
+                            title="Download Excel with 3 tabs: Online, POS, Combined"
                         >
-                            <Download size={13} /> Export
+                            {excelExporting
+                                ? <Loader2 size={13} className="animate-spin" />
+                                : <Download size={13} />
+                            }
+                            Excel
+                        </button>
+                        <button
+                            onClick={() => setPrintModalOpen(true)}
+                            className="flex items-center gap-1.5 px-3 py-1.5 bg-white border border-gray-200 text-gray-700 rounded-lg text-[12px] font-semibold hover:border-gray-300 hover:text-gray-900 transition-colors"
+                            title="Print summary report"
+                        >
+                            <Printer size={13} /> Print
                         </button>
                         <button
                             onClick={printToPOS}
                             disabled={posPrinting}
                             className="flex items-center gap-1.5 px-3 py-1.5 bg-white border border-gray-200 text-gray-700 rounded-lg text-[12px] font-semibold hover:border-gray-300 hover:text-gray-900 transition-colors disabled:opacity-60"
-                            title="Print to POS thermal printer"
+                            title="Print to thermal POS printer"
                         >
-                            {posPrinting
-                                ? <Loader2 size={13} className="animate-spin" />
-                                : <Printer size={13} />
-                            }
-                            POS Print
+                            {posPrinting ? <Loader2 size={13} className="animate-spin" /> : <Printer size={13} />}
+                            POS
                         </button>
                         <button
                             onClick={sendEmail}
@@ -433,10 +605,29 @@ export default function VendorAnalytics() {
                         >
                             {emailSending
                                 ? <><Loader2 size={13} className="animate-spin" /> Sending…</>
-                                : <><Mail size={13} /> Email Report</>
+                                : <><Mail size={13} /> Email</>
                             }
                         </button>
                     </div>
+                </div>
+
+                {/* Source filter row */}
+                <div className="flex items-center gap-2 mt-2 flex-wrap">
+                    <span className="text-[11px] text-gray-400 font-medium">Show:</span>
+                    {(['all', 'online', 'pos'] as SourceFilter[]).map(s => (
+                        <button key={s}
+                            onClick={() => setSourceFilter(s)}
+                            className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-all ${sourceFilter === s
+                                ? 'bg-indigo-600 text-white border-indigo-600'
+                                : 'bg-white border-gray-200 text-gray-600 hover:border-indigo-300'
+                            }`}
+                        >
+                            {s === 'all' && <LayoutGrid size={11} />}
+                            {s === 'online' && <Wifi size={11} />}
+                            {s === 'pos' && <WifiOff size={11} />}
+                            {s === 'all' ? 'All Orders' : s === 'online' ? 'Online' : 'POS / Walk-in'}
+                        </button>
+                    ))}
                 </div>
             </div>
 
@@ -644,20 +835,12 @@ export default function VendorAnalytics() {
                             <p className="text-[14px] font-bold text-gray-900">Item-wise Sales Report</p>
                             <p className="text-[11px] font-medium text-gray-400 mt-0.5">{itemSales.length} items · {rangeLabel}</p>
                         </div>
-                        <div className="flex items-center gap-2">
-                            <button
-                                onClick={exportItems}
-                                className="flex items-center gap-1.5 px-3 py-1.5 bg-white border border-gray-200 text-gray-700 rounded-lg text-[12px] font-semibold hover:border-indigo-300 hover:text-indigo-600 transition-colors"
-                            >
-                                <Download size={12} /> CSV
-                            </button>
-                            <button
-                                onClick={handlePrint}
-                                className="flex items-center gap-1.5 px-3 py-1.5 bg-white border border-gray-200 text-gray-700 rounded-lg text-[12px] font-semibold hover:border-gray-300 transition-colors"
-                            >
-                                <Printer size={12} /> Print
-                            </button>
-                        </div>
+                        <button
+                            onClick={exportItems}
+                            className="flex items-center gap-1.5 text-[12px] font-semibold text-indigo-500 hover:text-indigo-700 transition-colors"
+                        >
+                            <Download size={12} /> CSV
+                        </button>
                     </div>
 
                     {itemSales.length === 0 ? (
@@ -975,6 +1158,48 @@ export default function VendorAnalytics() {
                 )}
             </div>
 
+            <PrintModal
+                open={printModalOpen}
+                onClose={() => setPrintModalOpen(false)}
+                onPrint={printSummary}
+            />
+        </div>
+    );
+}
+
+// ── Print Summary Modal ───────────────────────────────────────────────────────
+
+function PrintModal({ open, onClose, onPrint }: {
+    open: boolean;
+    onClose: () => void;
+    onPrint: (source: 'online' | 'pos' | 'combined') => void;
+}) {
+    if (!open) return null;
+    return (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/30 backdrop-blur-sm">
+            <div className="bg-white rounded-2xl w-full max-w-xs shadow-2xl border border-gray-100 overflow-hidden">
+                <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
+                    <h3 className="text-[14px] font-semibold text-gray-900">Print Summary</h3>
+                    <button onClick={onClose} className="p-1.5 rounded-lg text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition-colors">
+                        <XIcon size={15} />
+                    </button>
+                </div>
+                <div className="p-5 space-y-2.5">
+                    <p className="text-[11px] text-gray-500 mb-3">Choose what to include in the print-out:</p>
+                    {([
+                        { source: 'online' as const, label: 'Online Orders Only', icon: <Wifi size={14} />, color: 'text-indigo-600 border-indigo-200 hover:bg-indigo-50' },
+                        { source: 'pos' as const, label: 'POS / Walk-in Only', icon: <WifiOff size={14} />, color: 'text-emerald-600 border-emerald-200 hover:bg-emerald-50' },
+                        { source: 'combined' as const, label: 'Combined (All Orders)', icon: <LayoutGrid size={14} />, color: 'text-gray-700 border-gray-200 hover:bg-gray-50' },
+                    ]).map(({ source, label, icon, color }) => (
+                        <button key={source}
+                            onClick={() => onPrint(source)}
+                            className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl border text-[13px] font-semibold transition-colors ${color}`}
+                        >
+                            {icon} {label}
+                        </button>
+                    ))}
+                </div>
+            </div>
         </div>
     );
 }

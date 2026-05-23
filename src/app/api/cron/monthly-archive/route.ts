@@ -88,7 +88,7 @@ export async function GET(req: NextRequest) {
             .reduce((s, o) => s + o.revenue, 0);
 
         const { error } = await resend.emails.send({
-            from: 'ByteBiz <noreply@aroma.in>',
+            from: 'ByteBiz <noreply@aromadhaba.in>',
             to: vendorEmail,
             subject: `Monthly Archive — ${monthLabel} · aromas`,
             html: buildArchiveEmailHtml({

@@ -46,7 +46,7 @@ export async function POST(request: NextRequest) {
 
         // Send email first — only store OTP if email succeeds
         const { error } = await getResend().emails.send({
-            from: 'ByteBiz <noreply@aromas.in>',
+            from: 'ByteBiz <noreply@aromadhaba.in>',
             to: [normalizedEmail],
             subject: `Your ByteBiz login code: ${otp}`,
             html: `

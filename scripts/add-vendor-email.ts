@@ -63,7 +63,7 @@ async function addVendorEmail(email: string) {
 const vendorEmails = [
     'aromasdhaba@gmail.com',
     'dararahull17@gmail.com',
-    'vendor3@gmail.com',
+    'vshltheng@gmail.com',
      'vendor3@gmail.com',
      'frreyahbhhangale@gmail.com',
 ];

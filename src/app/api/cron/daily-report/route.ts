@@ -63,7 +63,7 @@ export async function GET(req: NextRequest) {
         });
 
         const { error } = await resend.emails.send({
-            from: 'ByteBiz <noreply@aroma.in>',
+            from: 'ByteBiz <noreply@aromadhaba.in>',
             to: vendorEmail,
             subject: `Daily Sales Summary — ${dateLabel}`,
             html,
