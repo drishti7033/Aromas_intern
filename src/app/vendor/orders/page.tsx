@@ -6,6 +6,7 @@ import { updateOrderStatus, batchUpdateOrderStatus, createPOSOrder } from '@/lib
 import { useThermalPrinter } from '@/hooks/useThermalPrinter';
 import { Order, Product, OrderItem } from '@/types';
 import { getOrderAgeMinutes, getOrderSlaState, getOrderStatusLabel } from '@/lib/order-status';
+import { getCurrentBusinessDayBounds } from '@/lib/businessDay';
 import toast from 'react-hot-toast';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -40,14 +41,13 @@ function urgencyBgClass(u: 'green' | 'amber' | 'red') {
         case 'red': return 'bg-rose-50/70';
     }
 }
-function buildDailyTokens(orders: Order[]): Map<string, string> {
-    const today = new Date();
-    const todayStr = `${today.getFullYear()}-${today.getMonth()}-${today.getDate()}`;
-    const todayOrders = orders
-        .filter(o => { const d = new Date(o.orderDate); return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}` === todayStr; })
+function buildDailyTokens(orders: Order[], openingTime: string, closingTime: string): Map<string, string> {
+    const { start, end } = getCurrentBusinessDayBounds(openingTime, closingTime);
+    const businessDayOrders = orders
+        .filter(o => { const t = new Date(o.orderDate).getTime(); return t >= start.getTime() && t <= end.getTime(); })
         .sort((a, b) => new Date(a.orderDate).getTime() - new Date(b.orderDate).getTime());
     const map = new Map<string, string>();
-    todayOrders.forEach((o, i) => { map.set(o.id, String(i + 1).padStart(3, '0')); });
+    businessDayOrders.forEach((o, i) => { map.set(o.id, String(i + 1).padStart(3, '0')); });
     return map;
 }
 function groupByHostel(orders: Order[]): Record<string, Order[]> {
@@ -88,7 +88,7 @@ function getBatchChipClass(state: 'normal' | 'warning' | 'overdue') {
 //  MAIN COMPONENT
 // ═══════════════════════════════════════════════════════════════════════════════
 export default function VendorKanban() {
-    const { orders, products, posProducts, playDispatchSound, isOnlineOrdersLocked } = useVendor();
+    const { orders, products, posProducts, playDispatchSound, isOnlineOrdersLocked, businessHours } = useVendor();
     const [kitchenYellMode, setKitchenYellMode] = useState(false);
     const [selectedPreparingIds, setSelectedPreparingIds] = useState<string[]>([]);
     const [selectedDispatchIds, setSelectedDispatchIds] = useState<string[]>([]);
@@ -106,7 +106,10 @@ export default function VendorKanban() {
     }, []);
 
     // ─── DERIVED DATA ──────────────────────────────────────────────────
-    const tokenMap = useMemo(() => buildDailyTokens(orders), [orders]);
+    const tokenMap = useMemo(
+        () => buildDailyTokens(orders, businessHours.openingTime, businessHours.closingTime),
+        [orders, businessHours]
+    );
     const newOrders = useMemo(
         () =>
             orders
@@ -150,12 +153,15 @@ export default function VendorKanban() {
 
     // Computed from already-loaded orders — no extra Firestore query needed
     const nextPosToken = useMemo(() => {
-        const todayStr = new Date().toDateString();
-        const todayCount = orders.filter(o =>
-            o.orderType === 'pos' && new Date(o.orderDate).toDateString() === todayStr
-        ).length;
-        return (todayCount % 100) + 1;
-    }, [orders]);
+        const { start, end } = getCurrentBusinessDayBounds(
+            businessHours.openingTime, businessHours.closingTime
+        );
+        const bdCount = orders.filter(o => {
+            const t = new Date(o.orderDate).getTime();
+            return o.orderType === 'pos' && t >= start.getTime() && t <= end.getTime();
+        }).length;
+        return (bdCount % 100) + 1;
+    }, [orders, businessHours]);
 
     // ─── HANDLERS ──────────────────────────────────────────────────────
     const preparingOrdersCount = preparingOrders.length;
@@ -1040,12 +1046,16 @@ function OnlineOrderCard({
     onReject?: () => void;
     isPrinting?: boolean;
 }) {
+    const { businessHours } = useVendor();
     const isNew = order.status === 'Placed' || order.status === 'Pending';
     const isPaid = order.payment_status === 'success';
     const subtotal = order.items.reduce((s, i) => s + i.price * i.quantity, 0);
 
     const orderDate = new Date(order.orderDate);
-    const isToday = orderDate.toDateString() === new Date().toDateString();
+    const { start: bdStart, end: bdEnd } = getCurrentBusinessDayBounds(
+        businessHours.openingTime, businessHours.closingTime
+    );
+    const isToday = orderDate.getTime() >= bdStart.getTime() && orderDate.getTime() <= bdEnd.getTime();
     const timeStr = isToday
         ? `Today, ${orderDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`
         : orderDate.toLocaleDateString('en-IN', { day: '2-digit', month: 'short' }) + ', ' + orderDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });

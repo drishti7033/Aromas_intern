@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import { useVendor } from '@/contexts/VendorContext';
+import { getCurrentBusinessDayBounds } from '@/lib/businessDay';
 import {
     XAxis, YAxis, CartesianGrid, Tooltip,
     ResponsiveContainer, BarChart, Bar
@@ -10,16 +11,19 @@ import {
 import { ChevronRight, Package } from 'lucide-react';
 
 export default function VendorDashboardHome() {
-    const { orders, products, posProducts } = useVendor();
+    const { orders, products, posProducts, businessHours } = useVendor();
     const [chartRange, setChartRange] = useState<'7d' | 'monthly' | 'yearly'>('7d');
     const [chartMetric, setChartMetric] = useState<'revenue' | 'orders'>('revenue');
 
-    const todayStr = new Date().toDateString();
-
-    const todayOrders = useMemo(() =>
-        orders.filter(o => new Date(o.orderDate).toDateString() === todayStr),
-        [orders]
-    );
+    const todayOrders = useMemo(() => {
+        const { start, end } = getCurrentBusinessDayBounds(
+            businessHours.openingTime, businessHours.closingTime
+        );
+        return orders.filter(o => {
+            const t = new Date(o.orderDate).getTime();
+            return t >= start.getTime() && t <= end.getTime();
+        });
+    }, [orders, businessHours]);
 
     const todaySales = todayOrders.reduce((s, o) => s + (o.grandTotal || 0), 0);
     const onlineOrdersToday = todayOrders.filter(o => o.orderType !== 'pos');
