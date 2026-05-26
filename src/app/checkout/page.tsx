@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Header from '@/components/layout/Header';
+import { brand } from '@/config';
 import { cldUrl, isCloudinaryUrl } from '@/lib/cloudinary';
 import OrderSummaryPanel from '@/components/checkout/OrderSummaryPanel';
 import PaymentFooter from '@/components/checkout/PaymentFooter';
@@ -370,8 +371,8 @@ export default function CheckoutPage() {
                                         <span className="text-red-500 text-lg">📍</span>
                                     </div>
                                     <div>
-                                        <p className="font-semibold text-gray-900 text-sm">IIM Mumbai Campus</p>
-                                        <p className="text-xs text-gray-400">Powai, Mumbai — 400087</p>
+                                        <p className="font-semibold text-gray-900 text-sm">{brand.campus} Campus</p>
+                                        <p className="text-xs text-gray-400">{brand.campusLocation} — {brand.address.pin}</p>
                                     </div>
                                 </div>
                                 <p className="text-sm text-gray-500 bg-gray-50 rounded-lg px-4 py-3 border border-gray-100">

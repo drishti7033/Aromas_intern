@@ -1,6 +1,7 @@
 import Head from 'next/head';
 import { usePathname } from 'next/navigation';
 import { SEO_CONFIG, getRestaurantSchema } from '@/lib/seo-config';
+import { brand } from '@/config';
 
 interface SEOProps {
   title?: string;
@@ -30,13 +31,13 @@ export default function SEO({
   const localBusinessSchema = {
     '@context': 'https://schema.org',
     '@type': 'LocalBusiness',
-    'name': 'aromas',
+    'name': brand.name,
     'description': description,
-    'url': SEO_CONFIG.siteUrl,
-    'telephone': SEO_CONFIG.phone,
+    'url': brand.siteUrl,
+    'telephone': brand.phone,
     'location': {
         '@type': 'Place',
-        'name': `${SEO_CONFIG.campus} campus`
+        'name': `${brand.campus} campus`
     }
   };
 
@@ -51,7 +52,7 @@ export default function SEO({
       <meta property="og:title" content={title} />
       <meta property="og:description" content={description} />
       <meta property="og:url" content={url} />
-      <meta property="og:site_name" content="aromas" />
+      <meta property="og:site_name" content={brand.name} />
       <meta property="og:type" content={ogType} />
       <meta property="og:image" content={`${SEO_CONFIG.siteUrl}${ogImage}`} />
 

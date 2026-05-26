@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { Redis } from '@upstash/redis';
 import { Resend } from 'resend';
+import { brand } from '@/config';
 
 const redis = Redis.fromEnv();
 const resend = new Resend(process.env.RESEND_API_KEY);
@@ -32,16 +33,16 @@ export async function POST(request: NextRequest) {
 
         // Send email first — only store OTP if email succeeds
         const { error } = await resend.emails.send({
-            from: 'aromas <noreply@aromadhaba.in>',
+            from: `${brand.name} <${brand.emailFrom}>`,
             to: [normalizedEmail],
-            subject: `${otp} is your aromas login code`,
+            subject: `${otp} is your ${brand.name} login code`,
             html: `
                 <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; max-width: 480px; margin: 0 auto; padding: 40px 24px; background: #fff;">
                     <div style="text-align: center; margin-bottom: 32px;">
                         <div style="display: inline-flex; align-items: center; justify-content: center; width: 56px; height: 56px; background: #fef2f2; border-radius: 16px; margin-bottom: 16px;">
                             <span style="font-size: 28px;">🍽️</span>
                         </div>
-                        <h1 style="margin: 0; font-size: 22px; font-weight: 800; color: #0f172a;">aromas</h1>
+                        <h1 style="margin: 0; font-size: 22px; font-weight: 800; color: #0f172a;">${brand.name}</h1>
                     </div>
 
                     <h2 style="text-align: center; font-size: 18px; font-weight: 700; color: #0f172a; margin: 0 0 8px;">Your login code</h2>

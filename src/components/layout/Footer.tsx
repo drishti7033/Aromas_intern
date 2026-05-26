@@ -5,6 +5,7 @@ import {
     MapPin,
     UtensilsCrossed
 } from 'lucide-react';
+import { brand } from '@/config';
 
 export default function Footer() {
     const currentYear = new Date().getFullYear();
@@ -24,16 +25,13 @@ export default function Footer() {
                         >
                             <UtensilsCrossed size={22} strokeWidth={2.2} />
                             <span className="text-xl font-semibold tracking-tight">
-                                aromas 
+                                {brand.name}
                             </span>
                         </Link>
 
                         <p className="text-sm leading-7 text-zinc-500 max-w-sm">
-                            Fresh, hygienic and comforting meals delivered across
-                            the IIM Mumbai campus.
+                            {brand.tagline}
                         </p>
-
-                        
                     </div>
 
                     {/* Links */}
@@ -44,37 +42,22 @@ export default function Footer() {
 
                         <ul className="space-y-3 text-sm">
                             <li>
-                                <Link
-                                    href="/"
-                                    className="hover:text-zinc-900 transition-colors"
-                                >
+                                <Link href="/" className="hover:text-zinc-900 transition-colors">
                                     Home
                                 </Link>
                             </li>
-
                             <li>
-                                <Link
-                                    href="/about"
-                                    className="hover:text-zinc-900 transition-colors"
-                                >
+                                <Link href="/about" className="hover:text-zinc-900 transition-colors">
                                     About
                                 </Link>
                             </li>
-
                             <li>
-                                <Link
-                                    href="/contact"
-                                    className="hover:text-zinc-900 transition-colors"
-                                >
+                                <Link href="/contact" className="hover:text-zinc-900 transition-colors">
                                     Contact
                                 </Link>
                             </li>
-
                             <li>
-                                <Link
-                                    href="/blog"
-                                    className="hover:text-zinc-900 transition-colors"
-                                >
+                                <Link href="/blog" className="hover:text-zinc-900 transition-colors">
                                     Blog
                                 </Link>
                             </li>
@@ -89,29 +72,18 @@ export default function Footer() {
 
                         <ul className="space-y-3 text-sm">
                             <li>
-                                <Link
-                                    href="/legal/privacy-policy"
-                                    className="hover:text-zinc-900 transition-colors"
-                                >
+                                <Link href="/legal/privacy-policy" className="hover:text-zinc-900 transition-colors">
                                     Privacy Policy
                                 </Link>
                             </li>
-
                             <li>
-                                <Link
-                                    href="/legal/refund-policy"
-                                    className="hover:text-zinc-900 transition-colors"
-                                >
+                                <Link href="/legal/refund-policy" className="hover:text-zinc-900 transition-colors">
                                     Refund Policy
                                 </Link>
                             </li>
-
                             <li>
-                                <Link
-                                    href="/legal/terms-and-conditions"
-                                    className="hover:text-zinc-900 transition-colors"
-                                >
-                                    Terms & Conditions
+                                <Link href="/legal/terms-and-conditions" className="hover:text-zinc-900 transition-colors">
+                                    Terms &amp; Conditions
                                 </Link>
                             </li>
                         </ul>
@@ -124,59 +96,40 @@ export default function Footer() {
                         </h3>
 
                         <div className="space-y-5 text-sm">
-
                             <a
-                                href="tel:+919892820940"
+                                href={`tel:${brand.phone}`}
                                 className="flex items-start gap-3 hover:text-zinc-900 transition-colors"
                             >
-                                <Phone
-                                    size={16}
-                                    className="mt-1 shrink-0"
-                                />
-
-                                <span>
-                                    +91 9146919865                                </span>
+                                <Phone size={16} className="mt-1 shrink-0" />
+                                <span>{brand.phoneDisplay}</span>
                             </a>
 
                             <a
-                                href="mailto:aromasdhaba@gmail.com"
+                                href={`mailto:${brand.email}`}
                                 className="flex items-start gap-3 hover:text-zinc-900 transition-colors"
                             >
-                                <Mail
-                                    size={16}
-                                    className="mt-1 shrink-0"
-                                />
-
-                                <span>
-                                    aromasdhaba@gmail.com
-                                </span>
+                                <Mail size={16} className="mt-1 shrink-0" />
+                                <span>{brand.email}</span>
                             </a>
 
                             <div className="flex items-start gap-3">
-                                <MapPin
-                                    size={16}
-                                    className="mt-1 shrink-0"
-                                />
-
+                                <MapPin size={16} className="mt-1 shrink-0" />
                                 <span className="leading-6">
-                                    IIM Mumbai Campus,
+                                    {brand.address.displayLine1}
                                     <br />
-                                    Powai, Mumbai 400087
+                                    {brand.address.displayLine2}
                                 </span>
                             </div>
-
                         </div>
                     </div>
                 </div>
 
                 {/* Bottom */}
                 <div className="mt-16 pt-6 border-t border-zinc-200 flex items-center justify-center">
-
-    <p className="text-xs text-zinc-400 text-center">
-        © {currentYear} aromas . All rights reserved.
-    </p>
-
-</div>
+                    <p className="text-xs text-zinc-400 text-center">
+                        © {currentYear} {brand.name}. All rights reserved.
+                    </p>
+                </div>
             </div>
         </footer>
     );

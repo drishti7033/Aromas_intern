@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { Redis } from '@upstash/redis';
 import { Resend } from 'resend';
 import { getAdminDb } from '@/lib/firebaseAdmin';
+import { brand } from '@/config';
 
 // Diagnostic: this runs when the module is first loaded by Next.js.
 // If this line appears in server.log the module loaded successfully.
@@ -46,16 +47,16 @@ export async function POST(request: NextRequest) {
 
         // Send email first — only store OTP if email succeeds
         const { error } = await getResend().emails.send({
-            from: 'ByteBiz <noreply@aromadhaba.in>',
+            from: brand.vendor.emailFrom,
             to: [normalizedEmail],
-            subject: `Your ByteBiz login code: ${otp}`,
+            subject: `Your ${brand.vendor.name} login code: ${otp}`,
             html: `
                 <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; max-width: 480px; margin: 0 auto; padding: 40px 24px;">
                     <div style="text-align: center; margin-bottom: 32px;">
                         <div style="display: inline-flex; align-items: center; justify-content: center; width: 56px; height: 56px; background: #fef2f2; border-radius: 16px; margin-bottom: 16px;">
                             <span style="font-size: 28px;">🍽️</span>
                         </div>
-                        <h1 style="margin: 0; font-size: 22px; font-weight: 800; color: #0f172a; letter-spacing: -0.5px;">ByteBiz</h1>
+                        <h1 style="margin: 0; font-size: 22px; font-weight: 800; color: #0f172a; letter-spacing: -0.5px;">${brand.vendor.name}</h1>
                         <p style="margin: 4px 0 0; font-size: 13px; color: #94a3b8; font-weight: 600; text-transform: uppercase; letter-spacing: 1px;">Vendor Portal</p>
                     </div>
 

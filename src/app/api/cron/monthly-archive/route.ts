@@ -6,6 +6,7 @@ import {
     startOfMonthIST, endOfMonthIST, prevMonthIST,
     docToOrderRow, buildItemRows, buildReportWorkbook,
 } from '@/lib/report-excel';
+import { brand } from '@/config';
 
 const resend = new Resend(process.env.RESEND_API_KEY);
 const BATCH_SIZE = 400; // Stay well under Firestore's 500 limit
@@ -88,9 +89,9 @@ export async function GET(req: NextRequest) {
             .reduce((s, o) => s + o.revenue, 0);
 
         const { error } = await resend.emails.send({
-            from: 'ByteBiz <noreply@aromadhaba.in>',
+            from: brand.vendor.emailFrom,
             to: vendorEmail,
-            subject: `Monthly Archive — ${monthLabel} · aromas`,
+            subject: `Monthly Archive — ${monthLabel} · ${brand.name}`,
             html: buildArchiveEmailHtml({
                 monthLabel,
                 totalOrders: archived,
@@ -98,7 +99,7 @@ export async function GET(req: NextRequest) {
                 topItem: itemRows[0]?.name ?? '—',
             }),
             attachments: [{
-                filename: `aroma-archive-${year}-${String(month + 1).padStart(2, '0')}.xlsx`,
+                filename: `${brand.name.toLowerCase()}-archive-${year}-${String(month + 1).padStart(2, '0')}.xlsx`,
                 content: excelBuffer.toString('base64'),
                 contentType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
             }],
@@ -139,7 +140,7 @@ function buildArchiveEmailHtml(data: {
 
     <div style="background:linear-gradient(135deg,#111827,#1F2937);padding:28px 32px;">
       <div style="font-size:11px;font-weight:700;color:#6B7280;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:6px;">Monthly Archive</div>
-      <h1 style="margin:0;font-size:22px;font-weight:800;color:#fff;">aromas</h1>
+      <h1 style="margin:0;font-size:22px;font-weight:800;color:#fff;">${brand.name}</h1>
       <p style="margin:4px 0 0;font-size:13px;color:#9CA3AF;">${monthLabel} · Data archived successfully</p>
     </div>
 
@@ -177,7 +178,7 @@ function buildArchiveEmailHtml(data: {
     </div>
 
     <div style="padding:16px 32px;border-top:1px solid #F3F4F6;">
-      <p style="margin:0;font-size:11px;color:#9CA3AF;">ByteBiz · IIM Mumbai Campus · Automated monthly archive</p>
+      <p style="margin:0;font-size:11px;color:#9CA3AF;">${brand.vendor.name} · ${brand.campus} Campus · Automated monthly archive</p>
     </div>
   </div>
 </div>

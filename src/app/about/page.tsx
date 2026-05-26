@@ -3,10 +3,11 @@ import Image from 'next/image';
 import { Heart, Utensils } from 'lucide-react';
 import type { Metadata } from 'next';
 import ReviewsSlider from '@/components/products/ReviewsSlider';
+import { brand } from '@/config';
 
 export const metadata: Metadata = {
-  title: 'About Us | Aromas IIM Mumbai',
-  description: 'Learn about aromas - the favorite late-night food spot at IIM Mumbai campus. Serving quality food with love since our inception.',
+  title: `About Us | ${brand.name} ${brand.campus}`,
+  description: `Learn about ${brand.name} - the favorite late-night food spot at ${brand.campus} campus. Serving quality food with love since our inception.`,
 };
 
 export default function AboutPage() {
@@ -20,7 +21,7 @@ export default function AboutPage() {
           <div className="container mx-auto px-4 text-center">
             <h1 className="text-4xl md:text-6xl font-black mb-4 tracking-tight">Our Story</h1>
             <p className="text-xl text-red-100 max-w-2xl mx-auto font-medium">
-              Fueling the dreams of IIM Mumbai students, one paratha at a time.
+              Fueling the dreams of {brand.campus} students, one paratha at a time.
             </p>
           </div>
         </div>
@@ -33,7 +34,7 @@ export default function AboutPage() {
 
               <div className="space-y-8">
                 <p className="text-gray-600 text-xl leading-relaxed font-medium">
-                  aromas was born out of a simple observation: students at IIM Mumbai work hard, often late into the night, and they deserve food that is as dedicated to quality as they are to their studies.
+                  {brand.name} was born out of a simple observation: students at {brand.campus} work hard, often late into the night, and they deserve food that is as dedicated to quality as they are to their studies.
                 </p>
                 <p className="text-gray-600 text-xl leading-relaxed font-medium">
 

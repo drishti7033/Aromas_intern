@@ -6,6 +6,7 @@ import { getCategories } from '@/lib/firestore-server';
 import { Flame, Clock, ShoppingBag } from 'lucide-react';
 import type { Metadata } from 'next';
 import { SEO_CONFIG } from '@/lib/seo-config';
+import { brand } from '@/config';
 
 export const dynamic = 'force-dynamic';
 
@@ -30,7 +31,7 @@ export default async function HomePage() {
         <section id="categories" className="pt-6 pb-12 md:pt-8 md:pb-16 container mx-auto px-4 overflow-x-hidden">
           <div className="mb-8 text-center md:text-left">
             <h1 className="text-3xl md:text-5xl font-black text-gray-900 tracking-tighter mb-3 leading-tight">
-              Aromas - IIM Mumbai
+              {brand.name} - {brand.campus}
             </h1>
             <h2 className="sr-only">
               {SEO_CONFIG.categories.join(' · ')}
@@ -65,7 +66,7 @@ export default async function HomePage() {
       </h2>
 
       <p className="mt-1 text-sm text-zinc-500">
-        Fast, affordable and student-friendly food delivery inside IIM Mumbai.
+        Fast, affordable and student-friendly food delivery inside {brand.campus}.
       </p>
     </div>
 
@@ -85,7 +86,7 @@ export default async function HomePage() {
           </h3>
 
           <p className="mt-1 text-sm text-zinc-500 leading-5">
-            No extra charges inside IIM Mumbai campus.
+            No extra charges inside {brand.campus} campus.
           </p>
         </div>
       </div>

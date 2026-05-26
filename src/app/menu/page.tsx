@@ -2,10 +2,12 @@ import { Suspense } from 'react';
 import MenuContent from './MenuContent';
 import type { Metadata } from 'next';
 
+import { brand } from '@/config';
+
 export const metadata: Metadata = {
-    title: 'Menu | Student Favorites at IIM Mumbai',
-    description: 'Explore the full menu of aromas at IIM Mumbai campus. North Indian, Chinese, Fast Food, and late-night specials.',
-    keywords: ['aromas menu', 'iim ahmedabad food menu', 'late night menu iima', 'paneer paratha iima'],
+    title: `Menu | Student Favorites at ${brand.campus}`,
+    description: `Explore the full menu of ${brand.name} at ${brand.campus} campus. North Indian, Chinese, Fast Food, and late-night specials.`,
+    keywords: [`${brand.name} menu`, `${brand.campus} food menu`, `late night menu ${brand.campusShort}`, `paneer paratha ${brand.campusShort}`],
 };
 
 export default function MenuPage() {

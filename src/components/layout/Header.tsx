@@ -11,6 +11,7 @@ import { db } from '@/lib/firebase';
 import { collection, query, where, getDocs } from 'firebase/firestore';
 import toast from 'react-hot-toast';
 import { cldUrl, isCloudinaryUrl } from '@/lib/cloudinary';
+import { brand } from '@/config';
 
 interface HeaderProps {
     variant?: 'default' | 'checkout';
@@ -195,8 +196,8 @@ export default function Header({ variant = 'default', checkoutStep = 1 }: Header
                     >
                         <Menu size={22} />
                     </button>
-                    <Link href="/" title="Aromas IIM Mumbai">
-                        <span className="text-xl font-black tracking-tighter text-gray-900" style={{ letterSpacing: '-0.04em' }}>aromas</span>
+                    <Link href="/" title={`${brand.name} ${brand.campus}`}>
+                        <span className="text-xl font-black tracking-tighter text-gray-900" style={{ letterSpacing: '-0.04em' }}>{brand.name}</span>
                     </Link>
                 </div>
 
@@ -306,8 +307,8 @@ export default function Header({ variant = 'default', checkoutStep = 1 }: Header
                 {variant === 'checkout' ? (
                     <>
                         {/* Logo */}
-                        <Link href="/" className="justify-self-start" title="Aromas IIM Mumbai">
-                            <span className="text-2xl font-black tracking-tight text-gray-900" style={{ fontFamily: 'var(--font-geist-sans, sans-serif)', letterSpacing: '-0.03em' }}>aromas</span>
+                        <Link href="/" className="justify-self-start" title={`${brand.name} ${brand.campus}`}>
+                            <span className="text-2xl font-black tracking-tight text-gray-900" style={{ fontFamily: 'var(--font-geist-sans, sans-serif)', letterSpacing: '-0.03em' }}>{brand.name}</span>
                         </Link>
 
                         {/* Checkout stepper */}
@@ -369,8 +370,8 @@ export default function Header({ variant = 'default', checkoutStep = 1 }: Header
                 ) : (
                     <>
                         {/* Logo */}
-                        <Link href="/" className="justify-self-start" title="Aromas IIM Mumbai">
-                            <span className="text-2xl font-black tracking-tight text-gray-900" style={{ fontFamily: 'var(--font-geist-sans, sans-serif)', letterSpacing: '-0.03em' }}>aromas</span>
+                        <Link href="/" className="justify-self-start" title={`${brand.name} ${brand.campus}`}>
+                            <span className="text-2xl font-black tracking-tight text-gray-900" style={{ fontFamily: 'var(--font-geist-sans, sans-serif)', letterSpacing: '-0.03em' }}>{brand.name}</span>
                         </Link>
 
                         {/* Search bar */}
@@ -494,7 +495,7 @@ export default function Header({ variant = 'default', checkoutStep = 1 }: Header
                     <div className="fixed inset-0 bg-black/40 backdrop-blur-sm" onClick={() => setMobileMenuOpen(false)} />
                     <div className="fixed inset-y-0 left-0 w-[280px] bg-white shadow-2xl flex flex-col pt-5 pb-8">
                         <div className="px-6 flex items-center justify-between mb-8">
-                            <span className="text-2xl font-black tracking-tight text-gray-900">H<sub>2</sub> Canteen</span>
+                            <span className="text-2xl font-black tracking-tight text-gray-900">{brand.name}</span>
                             <button onClick={() => setMobileMenuOpen(false)} className="p-2 -mr-2 text-gray-500">
                                 <X size={24} />
                             </button>

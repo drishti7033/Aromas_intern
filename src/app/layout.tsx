@@ -11,6 +11,7 @@ import Script from 'next/script';
 import GoogleAnalytics from '@/components/GoogleAnalytics';
 import { Suspense } from 'react';
 
+import { brand } from '@/config';
 import { SEO_CONFIG, getRestaurantSchema } from '@/lib/seo-config';
 
 const geist = Geist({ subsets: ['latin'] });
@@ -18,11 +19,11 @@ const geist = Geist({ subsets: ['latin'] });
 export const metadata: Metadata = {
   title: {
     default: SEO_CONFIG.defaultTitle,
-    template: `%s | ${SEO_CONFIG.campus}`,
+    template: `%s | ${brand.campus}`,
   },
   description: SEO_CONFIG.defaultDescription,
   keywords: SEO_CONFIG.keywords,
-  metadataBase: new URL(SEO_CONFIG.siteUrl),
+  metadataBase: new URL(brand.siteUrl),
   alternates: {
     canonical: '/',
   },
@@ -34,7 +35,7 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     statusBarStyle: 'default',
-    title: 'aromas',
+    title: brand.name,
   },
   formatDetection: {
     telephone: false,
@@ -45,8 +46,8 @@ export const metadata: Metadata = {
   openGraph: {
     title: SEO_CONFIG.defaultTitle,
     description: SEO_CONFIG.defaultDescription,
-    url: SEO_CONFIG.siteUrl,
-    siteName: 'aromas',
+    url: brand.siteUrl,
+    siteName: brand.name,
     locale: 'en_IN',
     type: 'website',
   },
@@ -60,11 +61,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
-        <meta name="theme-color" content="#E8453C" />
+        {/* Inject brand primary colour — overrides the fallback in globals.css */}
+        <style>{`:root { --brand-primary: ${brand.primaryColor}; }`}</style>
+        <meta name="theme-color" content={brand.themeColor} />
         <meta name="mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-        <meta name="apple-mobile-web-app-title" content="aromas" />
+        <meta name="apple-mobile-web-app-title" content={brand.name} />
         <link rel="apple-touch-icon" href="/favicon.png" />
       </head>
       <body className={geist.className}>

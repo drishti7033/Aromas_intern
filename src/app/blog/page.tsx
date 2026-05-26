@@ -4,10 +4,11 @@ import Image from 'next/image';
 import { blogPosts } from '@/data/blogPosts';
 import { Clock, User, ArrowRight, Calendar } from 'lucide-react';
 import type { Metadata } from 'next';
+import { brand } from '@/config';
 
 export const metadata: Metadata = {
-  title: 'Blog | Aromas IIM Mumbai',
-  description: 'Read the latest stories, guides, and food reviews from aromas, the favorite late-night food spot at IIM Mumbai.',
+  title: `Blog | ${brand.name} ${brand.campus}`,
+  description: `Read the latest stories, guides, and food reviews from ${brand.name}, the favorite late-night food spot at ${brand.campus}.`,
 };
 
 export default function BlogIndexPage() {
@@ -19,9 +20,9 @@ export default function BlogIndexPage() {
         {/* Banner */}
         <div className="bg-red-600 py-20 text-white mb-16">
           <div className="container mx-auto px-4 text-center">
-            <h1 className="text-4xl md:text-6xl font-black mb-4 tracking-tight text-white shadow-sm">The Aroma Blog</h1>
+            <h1 className="text-4xl md:text-6xl font-black mb-4 tracking-tight text-white shadow-sm">The {brand.name} Blog</h1>
             <p className="text-xl text-red-100 max-w-2xl mx-auto font-medium">
-              Stories, guides, and midnight fuel from IIM Mumbai.
+              Stories, guides, and midnight fuel from {brand.campus}.
             </p>
           </div>
         </div>

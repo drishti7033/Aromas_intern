@@ -1,5 +1,6 @@
 import ExcelJS from 'exceljs';
 import type { DocumentData } from 'firebase-admin/firestore';
+import { brand } from '@/config';
 
 // ─── IST timezone helpers ─────────────────────────────────────────────────────
 const IST_OFFSET_MS = 5.5 * 60 * 60 * 1000; // UTC+5:30
@@ -152,7 +153,7 @@ export async function buildReportWorkbook(
     meta: { dateLabel: string; period: string },
 ): Promise<Buffer> {
     const wb = new ExcelJS.Workbook();
-    wb.creator = 'ByteBiz';
+    wb.creator = brand.vendor.name;
     wb.created = new Date();
     wb.properties.date1904 = false;
 
@@ -164,7 +165,7 @@ export async function buildReportWorkbook(
     // Title
     txSheet.mergeCells('A1:J1');
     const title1 = txSheet.getCell('A1');
-    title1.value = `aromadhaba · Transaction Report · ${meta.dateLabel}`;
+    title1.value = `${brand.name} · Transaction Report · ${meta.dateLabel}`;
     title1.font  = { bold: true, size: 14, color: { argb: INDIGO } };
     title1.alignment = { horizontal: 'center', vertical: 'middle' };
     txSheet.getRow(1).height = 28;
@@ -229,7 +230,7 @@ export async function buildReportWorkbook(
 
     itemSheet.mergeCells('A1:F1');
     const title2 = itemSheet.getCell('A1');
-    title2.value = `aromadhaba · Item Sales Summary · ${meta.dateLabel}`;
+    title2.value = `${brand.name} · Item Sales Summary · ${meta.dateLabel}`;
     title2.font  = { bold: true, size: 14, color: { argb: INDIGO } };
     title2.alignment = { horizontal: 'center', vertical: 'middle' };
     itemSheet.getRow(1).height = 28;
@@ -396,7 +397,7 @@ export async function buildMultiTabReport(
     meta: { dateLabel: string; period: string },
 ): Promise<ArrayBuffer> {
     const wb = new ExcelJS.Workbook();
-    wb.creator = 'ByteBiz';
+    wb.creator = brand.vendor.name;
     wb.created = new Date();
     wb.properties.date1904 = false;
 

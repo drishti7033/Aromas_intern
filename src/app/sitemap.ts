@@ -1,8 +1,9 @@
 import { MetadataRoute } from 'next';
 import { blogPosts } from '@/data/blogPosts';
+import { brand } from '@/config';
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = 'https://aroma.in';
+  const baseUrl = brand.siteUrl;
 
   // Core pages
   const routes = [

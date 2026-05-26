@@ -1,21 +1,32 @@
 @import "tailwindcss" source("../..");
 
-/* ─── Brand red — overrides Tailwind's red palette via CSS cascade ── */
+/* ─── Brand primary colour ───────────────────────────────────────────
+   --brand-primary is the single source of truth.
+   It is injected at runtime by layout.tsx from src/config/brands/*.ts
+   so changing brand.primaryColor in the config changes EVERY red-* class
+   on the site automatically — no component edits needed.
+─────────────────────────────────────────────────────────────────────── */
 :root {
-  --color-red-50:  #fff5f5;
-  --color-red-100: #ffe3e3;
-  --color-red-200: #ffc9c9;
-  --color-red-300: #ffa8a8;
-  --color-red-400: #f46e6e;
-  --color-red-500: #E8453C;
-  --color-red-600: #C93830;
-  --color-red-700: #A02B24;
-  --color-red-800: #801F19;
-  --color-red-900: #611610;
-  --color-red-950: #3D0B08;
+  /* --brand-primary is set exclusively by the <style> tag in layout.tsx.
+     DO NOT define it here — this file loads after that tag and would overwrite it. */
 
-  --red-brand: #E8453C;
-  --red-dark:  #C93830;
+  /* Full red palette derived from the single brand colour */
+  --color-red-50:  color-mix(in srgb, var(--brand-primary)  5%, white);
+  --color-red-100: color-mix(in srgb, var(--brand-primary) 10%, white);
+  --color-red-200: color-mix(in srgb, var(--brand-primary) 20%, white);
+  --color-red-300: color-mix(in srgb, var(--brand-primary) 35%, white);
+  --color-red-400: color-mix(in srgb, var(--brand-primary) 55%, white);
+  --color-red-500: var(--brand-primary);
+  --color-red-600: color-mix(in srgb, var(--brand-primary) 85%, black);
+  --color-red-700: color-mix(in srgb, var(--brand-primary) 70%, black);
+  --color-red-800: color-mix(in srgb, var(--brand-primary) 55%, black);
+  --color-red-900: color-mix(in srgb, var(--brand-primary) 40%, black);
+  --color-red-950: color-mix(in srgb, var(--brand-primary) 25%, black);
+
+  /* Legacy aliases (kept for any inline usage) */
+  --red-brand: var(--brand-primary);
+  --red-dark:  var(--color-red-600);
+
   --accent: #6366F1;
   --accent-light: #EEF2FF;
   --accent-dark: #4338CA;

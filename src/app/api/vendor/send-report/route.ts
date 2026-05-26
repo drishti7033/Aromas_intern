@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { Resend } from 'resend';
+import { brand } from '@/config';
 
 const resend = new Resend(process.env.RESEND_API_KEY);
 
@@ -43,7 +44,7 @@ export async function POST(req: NextRequest) {
   <div class="wrapper">
     <div class="card">
       <div class="header">
-        <h1>aromas · Sales Report</h1>
+        <h1>${brand.name} · Sales Report</h1>
         <p>${rangeLabel || 'Period'} · Generated ${new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}</p>
       </div>
       <div class="body">
@@ -73,7 +74,7 @@ export async function POST(req: NextRequest) {
         </div>
       </div>
       <div class="footer">
-        ByteBiz · aromas, IIM Mumbai · This is an automated report
+        ${brand.vendor.name} · ${brand.name}, ${brand.campus} · This is an automated report
       </div>
     </div>
   </div>
@@ -98,9 +99,9 @@ export async function POST(req: NextRequest) {
         }
 
         const { error } = await resend.emails.send({
-            from: 'ByteBiz <noreply@aromadhaba.in>',
+            from: brand.vendor.emailFrom,
             to: email,
-            subject: subject || 'Sales Report · aromas',
+            subject: subject || `Sales Report · ${brand.name}`,
             html,
             attachments,
         });

@@ -4,6 +4,7 @@ import { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Star, ChevronLeft, ChevronRight, Quote, Users } from 'lucide-react';
 import Image from 'next/image';
+import { brand } from '@/config';
 
 interface Review {
     id: string;
@@ -123,7 +124,7 @@ export default function ReviewsSlider() {
                         Google <span className="text-red-600 italic">Reviews</span>
                     </h2>
                     <p className="text-gray-500 font-bold max-w-xl mx-auto text-lg leading-relaxed">
-                        What the IIM Mumbai community is saying about their favorite late-night food spot.
+                        What the {brand.campus} community is saying about their favorite late-night food spot.
                     </p>
                 </div>
 

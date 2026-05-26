@@ -1,13 +1,14 @@
 import type { Metadata } from 'next';
 import VendorShell from './VendorShell';
+import { brand } from '@/config';
 
 export const metadata: Metadata = {
     manifest: '/vendor-manifest.json',
-    title: 'ByteBiz',
+    title: brand.vendor.name,
     appleWebApp: {
         capable: true,
         statusBarStyle: 'default',
-        title: 'ByteBiz',
+        title: brand.vendor.name,
     },
 };
 

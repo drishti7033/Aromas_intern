@@ -6,6 +6,7 @@
  */
 
 import { Order } from '@/types';
+import { brand } from '@/config';
 
 // 80mm paper = 48 chars per line
 const COLS = 48;
@@ -77,7 +78,7 @@ export function formatReceipt(order: Order, token: string): string[] {
         // ── Header ──
         CENTER,
         BOLD_ON,
-        'aromas' + NL,
+        brand.name + NL,
         BOLD_OFF,
         NORMAL_SIZE,
         (isPOS ? 'POS Receipt' : 'Kitchen Order') + NL,

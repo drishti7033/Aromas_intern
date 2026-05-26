@@ -1,7 +1,7 @@
 {
   "id": "/",
   "name": "aromas",
-  "short_name": "Aroma",
+  "short_name": "aromas",
   "description": "Order food from aromas, IIM Mumbai",
   "start_url": "/",
   "display": "standalone",

@@ -23,6 +23,7 @@ import {
     ShoppingBag,
     Clock,
 } from 'lucide-react';
+import { brand } from '@/config';
 import Link from 'next/link';
 import Script from 'next/script';
 import { isOrderActiveStatus } from '@/lib/order-status';
@@ -72,7 +73,7 @@ function VendorLayoutInner({ children }: { children: React.ReactNode }) {
 
     const activeCount = orders.filter(o => isOrderActiveStatus(o.status)).length;
     useEffect(() => {
-        document.title = activeCount > 0 ? `(${activeCount}) ByteBiz` : 'ByteBiz';
+        document.title = activeCount > 0 ? `(${activeCount}) ${brand.vendor.name}` : brand.vendor.name;
     }, [activeCount]);
 
     const [settlementOpen, setSettlementOpen] = useState(false);

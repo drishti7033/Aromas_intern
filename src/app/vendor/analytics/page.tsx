@@ -2,6 +2,7 @@
 
 import { useVendor } from '@/contexts/VendorContext';
 import { useAuth } from '@/contexts/AuthContext';
+import { brand } from '@/config';
 import { useMemo, useState, useCallback, useEffect } from 'react';
 import {
     AreaChart, Area, BarChart, Bar, XAxis, YAxis, CartesianGrid,
@@ -438,7 +439,7 @@ export default function VendorAnalytics() {
 <table><thead><tr><th>#</th><th>Item</th><th>Qty</th><th>Revenue</th></tr></thead><tbody>
 ${topItems.map((item, i) => `<tr><td>${i + 1}</td><td>${item.name}</td><td>×${item.qty}</td><td>₹${item.revenue.toLocaleString('en-IN')}</td></tr>`).join('')}
 </tbody></table>
-<div class="footer">Printed: ${new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })} · H2 Canteen</div>
+<div class="footer">Printed: ${new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })} · ${brand.name}</div>
 <script>window.onload = () => { window.print(); }</script>
 </body></html>`;
 

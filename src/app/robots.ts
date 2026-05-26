@@ -1,4 +1,5 @@
 import { MetadataRoute } from 'next';
+import { brand } from '@/config';
 
 export default function robots(): MetadataRoute.Robots {
   return {
@@ -7,6 +8,6 @@ export default function robots(): MetadataRoute.Robots {
       allow: '/',
       disallow: ['/api/', '/admin/', '/vendor/'],
     },
-    sitemap: 'https://aroma.in/sitemap.xml',
+    sitemap: `${brand.siteUrl}/sitemap.xml`,
   };
 }

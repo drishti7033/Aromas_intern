@@ -1,4 +1,5 @@
 import React from 'react';
+import { brand } from '@/config';
 
 export default function ContactUs() {
     return (
@@ -11,40 +12,34 @@ export default function ContactUs() {
                 <div className="space-y-6">
                     <div>
                         <h2 className="text-sm font-bold text-gray-400 uppercase tracking-wider mb-2">Merchant Legal Entity Name</h2>
-                        <p className="font-semibold text-gray-900">AROMAS DELIGHT CATERING SERVICE</p>
+                        <p className="font-semibold text-gray-900">{brand.legalName}</p>
                     </div>
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                         <div>
                             <h2 className="text-sm font-bold text-gray-400 uppercase tracking-wider mb-2">Registered Address</h2>
-                            <p className="text-gray-900 leading-relaxed">
-                                Near Hostel 15<br />
-                                IIM Mumbai Campus, Powai<br />
-                                Mumbai, Maharashtra<br />
-                                PIN: 400087
-                            </p>
+                            <p className="text-gray-900 leading-relaxed">{brand.address.full}</p>
                         </div>
 
                         <div>
                             <h2 className="text-sm font-bold text-gray-400 uppercase tracking-wider mb-2">Operational Address</h2>
-                            <p className="text-gray-900 leading-relaxed">
-                                Near Hostel 15<br />
-                                IIM Mumbai Campus, Powai<br />
-                                Mumbai, Maharashtra<br />
-                                PIN: 400087
-                            </p>
+                            <p className="text-gray-900 leading-relaxed">{brand.address.full}</p>
                         </div>
                     </div>
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-8 pt-6 border-t border-gray-100">
                         <div>
                             <h2 className="text-sm font-bold text-gray-400 uppercase tracking-wider mb-2">Telephone No</h2>
-                            <p className="font-semibold text-gray-900 text-lg">9892820940</p>
+                            <a href={`tel:${brand.phone}`} className="font-semibold text-gray-900 text-lg hover:text-red-600 transition-colors">
+                                {brand.phoneDisplay}
+                            </a>
                         </div>
 
                         <div>
                             <h2 className="text-sm font-bold text-gray-400 uppercase tracking-wider mb-2">E-Mail ID</h2>
-                            <a href="mailto:aromasdhaba@gmail.com" className="font-semibold text-red-500 hover:text-red-600 transition-colors text-lg">aromasdhaba@gmail.com</a>
+                            <a href={`mailto:${brand.email}`} className="font-semibold text-red-500 hover:text-red-600 transition-colors text-lg">
+                                {brand.email}
+                            </a>
                         </div>
                     </div>
                 </div>

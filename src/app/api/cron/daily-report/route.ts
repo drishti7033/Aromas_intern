@@ -6,6 +6,7 @@ import {
     startOfDayIST, endOfDayIST,
     docToOrderRow, buildItemRows, buildReportWorkbook,
 } from '@/lib/report-excel';
+import { brand } from '@/config';
 
 const resend = new Resend(process.env.RESEND_API_KEY);
 
@@ -63,12 +64,12 @@ export async function GET(req: NextRequest) {
         });
 
         const { error } = await resend.emails.send({
-            from: 'ByteBiz <noreply@aromadhaba.in>',
+            from: brand.vendor.emailFrom,
             to: vendorEmail,
             subject: `Daily Sales Summary — ${dateLabel}`,
             html,
             attachments: [{
-                filename: `aroma-daily-${todayIST.toISOString().slice(0, 10)}.xlsx`,
+                filename: `${brand.name.toLowerCase()}-daily-${todayIST.toISOString().slice(0, 10)}.xlsx`,
                 content: excelBuffer.toString('base64'),
                 contentType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
             }],
@@ -123,7 +124,7 @@ function buildEmailHtml(data: {
     <!-- Header -->
     <div style="background:linear-gradient(135deg,#6366F1,#4F46E5);padding:28px 32px;">
       <div style="font-size:11px;font-weight:700;color:#C7D2FE;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:6px;">Daily Report</div>
-      <h1 style="margin:0;font-size:22px;font-weight:800;color:#fff;">aromas</h1>
+      <h1 style="margin:0;font-size:22px;font-weight:800;color:#fff;">${brand.name}</h1>
       <p style="margin:4px 0 0;font-size:13px;color:#A5B4FC;">${dateLabel}</p>
     </div>
 
@@ -181,7 +182,7 @@ function buildEmailHtml(data: {
 
     <!-- Footer -->
     <div style="padding:16px 24px;border-top:1px solid #F3F4F6;">
-      <p style="margin:0;font-size:11px;color:#9CA3AF;">ByteBiz · IIM Mumbai Campus · Automated daily report</p>
+      <p style="margin:0;font-size:11px;color:#9CA3AF;">${brand.vendor.name} · ${brand.campus} Campus · Automated daily report</p>
     </div>
   </div>
 </div>

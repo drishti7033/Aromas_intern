@@ -15,6 +15,7 @@ import {
 } from 'firebase/firestore';
 import { db } from './firebase';
 import { Category, Product, Address, Order, OrderItem, UserProfile, UserAddress } from '@/types';
+import { brand } from '@/config';
 
 // Detect if real Firebase credentials have been provided
 function isFirebaseConfigured(): boolean {
@@ -434,8 +435,8 @@ export async function getUserAddresses(phone: string): Promise<Address[]> {
             name: data.name ?? '',
             mobile: data.phone ?? '',
             hostelDetails: `${data.lastHostel ?? ''}, Room ${data.lastRoom ?? ''}`,
-            city: 'IIM Mumbai, Powai',
-            pincode: '400087',
+            city: `${brand.campus}, ${brand.campusLocation}`,
+            pincode: brand.address.pin,
             hostel: data.lastHostel ?? '',
             room: data.lastRoom ?? '',
             fullAddress: data.lastFullAddress ?? '',

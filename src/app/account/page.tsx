@@ -12,6 +12,7 @@ import { getOrderStatusLabel, isOrderActiveStatus } from '@/lib/order-status';
 import { ListOrdered, MapPin, LogOut, Filter, Pencil, Check, X, User, Calendar, Mail, Phone, Home, Building } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { load } from '@cashfreepayments/cashfree-js';
+import { brand } from '@/config';
 
 type SidebarTab = 'orders' | 'addresses' | 'profile';
 
@@ -417,12 +418,12 @@ export default function AccountPage() {
                                                             <div className="w-9 h-9 rounded overflow-hidden bg-orange-100 flex-shrink-0">
                                                                 <img
                                                                     src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=80&q=80"
-                                                                    alt="aromas"
+                                                                    alt={brand.name}
                                                                     className="w-full h-full object-cover"
                                                                 />
                                                             </div>
                                                             <span className="text-sm font-semibold text-red-500">
-                                                                aromas, IIM Mumbai
+                                                                {brand.name}, {brand.campus}
                                                             </span>
                                                         </div>
                                                         <div className="flex items-center justify-between">
@@ -716,7 +717,7 @@ function ProfileTab({ user, userProfile, onSignOut }: { user: any, userProfile: 
             </div>
 
             <p className="text-[10px] text-gray-400 text-center uppercase tracking-widest font-bold">
-                ⚡ Fast Deliveries for IIM Mumbai Campus
+                ⚡ Fast Deliveries for {brand.campus} Campus
             </p>
         </div>
     );
